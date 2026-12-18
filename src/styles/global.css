@@ -99,7 +99,9 @@ svg {
 /* One visible focus ring on a filled call to action: the brand outline would
    vanish against the brand fill, so the ring turns to the page ink. */
 a.bg-surface-accent-brand-base:focus-visible,
-button.bg-surface-accent-brand-base:focus-visible {
+button.bg-surface-accent-brand-base:focus-visible,
+a.bg-surface-accent-brand-hover:focus-visible,
+button.bg-surface-accent-brand-hover:focus-visible {
   outline-color: var(--vi-colors-text-content-primary-base);
 }
 
