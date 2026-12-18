@@ -431,6 +431,12 @@
   border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
 }
 
+/* An in-page jump lands below the sticky header on every story page, not
+   only on the sections that happen to carry a band. */
+main section[id] {
+  scroll-margin-block-start: var(--vi-space-rhythm-24-base);
+}
+
 /* A single-column hero for the pages without an illustration. */
 .lattice-story-hero--plain {
   grid-template-columns: minmax(0, 1fr);
