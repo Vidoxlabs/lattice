@@ -13,7 +13,9 @@ test('live status responds and refreshes repository islands without layout chang
   await expect(page.locator('html')).toHaveAttribute('data-live-status', /fresh|degraded/);
   const after = await card.boundingBox();
   expect(after).toEqual(before);
-  await expect(card.locator('[data-status-source]')).toHaveText(/Build data from .+ ET|Live data, observed .+ ET|Live data unavailable/);
+  // A table of repositories carries one source label for all of its rows.
+  const table = page.locator('[data-status-group]', { has: card });
+  await expect(table.locator(':scope > [data-status-source]')).toHaveText(/Build data from .+ ET|Live data, observed .+ ET|Live data unavailable/);
 });
 
 test('the status API labels every field with its source and keeps its cache honest', async ({ request }) => {
