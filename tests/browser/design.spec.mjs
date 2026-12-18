@@ -41,20 +41,26 @@ test('the page never scrolls sideways at any width', async ({ page }) => {
   }
 });
 
-test('the launcher reserves space and stays clear of the footer at phone width', async ({ page }) => {
+test('the chat control fits in the header at phone width and opens a bottom sheet', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  const launcher = page.locator('[data-chat-launcher]');
+  const header = page.locator('[data-videsign="site-header-island"]');
+  const launcher = header.locator('[data-chat-launcher]');
   await expect(launcher).toBeVisible();
   const target = await launcher.boundingBox();
   expect(target?.width).toBeGreaterThanOrEqual(44);
   expect(target?.height).toBeGreaterThanOrEqual(44);
-  expect(target?.width).toBeLessThan(80); // icon-only below 40rem
-  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  const lastLine = await page.locator('[data-videsign="site-footer"] a').last().boundingBox();
-  const atBottom = await launcher.boundingBox();
-  expect(lastLine && atBottom ? lastLine.y + lastLine.height : 0).toBeLessThanOrEqual(atBottom?.y ?? 0);
+  // Every header control stays inside the viewport; nothing is pushed off.
+  const overflow = await header.locator('a, button').evaluateAll((nodes) => nodes
+    .filter((node) => node instanceof HTMLElement && node.offsetParent !== null)
+    .filter((node) => node.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
+    .map((node) => node.textContent?.trim()));
+  expect(overflow).toEqual([]);
+  await launcher.click();
+  const dock = page.locator('[data-chat-surface="dock"]');
+  await expect(dock).toBeVisible();
+  const sheet = await dock.boundingBox();
+  expect(sheet ? sheet.y + sheet.height : 0).toBeCloseTo(812, 0);
 });
 
 test('keyboard focus is always visible', async ({ page }) => {

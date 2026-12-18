@@ -1,37 +1,10 @@
-/* Chat: a fixed launcher and one non-modal dialog, glass shell over solid
+/* Chat: one non-modal dialog opened from the header, glass shell over solid
    message cards. Every measurement comes from a token. */
 
-.lattice-chat-launcher {
-  position: fixed;
-  inset-block-end: calc(var(--vi-space-rhythm-4-base) + env(safe-area-inset-bottom, 0px));
-  inset-inline-end: calc(var(--vi-space-rhythm-4-base) + env(safe-area-inset-right, 0px));
-  z-index: 30;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: var(--vi-size-action-min-default);
-  block-size: var(--vi-size-action-min-default);
-  padding: 0;
-  border: 1px solid var(--vi-colors-border-separator-primary-base);
-  border-radius: var(--vi-spacing-layout-radius-full-base);
-  background: var(--vi-colors-surface-background-secondary-base);
-  color: var(--vi-colors-text-content-primary-base);
-}
-
-.lattice-chat-launcher:hover {
-  border-color: var(--vi-colors-text-content-secondary-base);
-  background: var(--vi-colors-surface-background-tertiary-base);
-}
-
-.lattice-chat-launcher-mark {
-  inline-size: var(--vi-size-indicator-brand-base);
-  block-size: var(--vi-size-indicator-brand-base);
-  flex-shrink: 0;
-}
-
+/* The dialog opens just under the sticky header, at its right edge. */
 .lattice-chat-surface {
   position: fixed;
-  inset-block-end: calc(var(--vi-space-rhythm-16-base) + var(--vi-space-rhythm-5-base) + env(safe-area-inset-bottom, 0px));
+  inset-block-start: calc(var(--vi-space-rhythm-20-base) + var(--vi-space-rhythm-2-base));
   inset-inline-end: var(--vi-space-rhythm-4-base);
   z-index: 31;
   inline-size: min(100%, var(--vi-size-layout-width-conversation-base));
@@ -283,6 +256,7 @@
 @media (max-width: 40rem) {
   .lattice-chat-surface {
     inset-inline: 0;
+    inset-block-start: auto;
     inset-block-end: 0;
     inline-size: 100%;
     max-block-size: 88dvh;

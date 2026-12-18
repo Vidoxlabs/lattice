@@ -120,12 +120,6 @@ button.bg-surface-accent-brand-hover:focus-visible {
   white-space: nowrap;
 }
 
-@media (max-width: 40rem) {
-  #main-content {
-    padding-block-end: var(--vi-space-rhythm-20-base);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -147,6 +141,3 @@ button.bg-surface-accent-brand-hover:focus-visible {
   scroll-behavior: auto;
 }
 
-:root[data-navigation='open'] [data-chat-launcher] {
-  display: none;
-}
