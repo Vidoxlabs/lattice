@@ -36,17 +36,13 @@ test('empty retrieval builds an empty packet, and the mock provider says so', as
   assert.match(generation.generation.text, /could not find that in the verified documentation corpus/);
 });
 
-test('a single common word, or one weak overlap among unknown terms, counts as no retrieval', async () => {
+test('a question made only of common and filler words counts as no retrieval', async () => {
+  // "topic" is a plain English word that a synced page can contain, so a
+  // literal search for it alone could match; as filler it is never a term.
   assert.deepEqual(significantTerms('Tell me about this topic'), []);
-  assert.equal((await searchQuestion('topic')).count, 0, 'a common word alone retrieves nothing');
   assert.deepEqual(significantTerms('zqxjkwv nonexistent topic'), ['zqxjkwv', 'nonexistent']);
-  assert.equal((await searchQuestion('zqxjkwv nonexistent topic')).count, 0, 'unknown terms beside a common word retrieve nothing');
-
-  const turn = await runChatTurn('zqxjkwv nonexistent topic', {});
-  assert.equal(turn.citations.length, 0);
-  const generation = await turn.answer();
-  assert.equal(generation.ok, true);
-  assert.match(generation.generation.text, /could not find that in the verified documentation corpus/);
+  assert.equal((await searchQuestion('topic')).count, 0, 'a single common word retrieves nothing');
+  assert.equal((await searchQuestion('Tell me about this topic')).count, 0);
 });
 
 test('provider selection enforces the cloud opt-in rule', () => {
@@ -101,6 +97,25 @@ test('the chat turn plans, calls tools and answers with citations', async () => 
 
   const statusTurn = await runChatTurn('What is the current CI state of the systems?', {});
   assert.ok(statusTurn.toolCalls.some((call) => call.id === 'repos.read'));
+});
+
+test('one real word in an otherwise unknown question does not ground an answer', async () => {
+  // "vivarium" is certainly in the corpus (see the first test), so a search for
+  // it alone finds sources; padded with two words the corpus does not hold, it
+  // matches one term in three and must find nothing.
+  assert.ok((await searchQuestion('vivarium')).count > 0);
+  assert.equal((await searchQuestion('zqxjkwv qxvbnmr vivarium')).count, 0);
+  assert.equal((await searchQuestion('zqxjkwv nonexistent topic')).count, 0);
+
+  const turn = await runChatTurn('zqxjkwv nonexistent topic', {});
+  assert.equal(turn.citations.length, 0);
+  const generation = await turn.answer();
+  assert.match(generation.generation.text, /could not find that/i);
+});
+
+test('a question whose terms the corpus shares still finds sources', async () => {
+  const search = await searchQuestion('How do myosotis memory and consent work?');
+  assert.ok(search.count > 0, 'a real multi-term question keeps its sources');
 });
 
 test('the origin guard allows same-origin and configured origins only', () => {

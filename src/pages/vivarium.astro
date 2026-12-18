@@ -1,70 +1,139 @@
 ---
 // Archetype: public-site-landing.
+// What Vivarium is and how a person uses it, in plain words first. Each step
+// carries the maturity label its own record gives it; the build state of every
+// part follows at the end for the people who want it.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroBillboard from '../components/videsign/hero-billboard.astro';
 import ClaimMaturityBadge from '../components/videsign/claim-maturity-badge.astro';
-import ActionList from '../components/videsign/action-list.astro';
 import SystemMap from '../components/diagrams/system-map.astro';
-import { monoLabelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
+import FamilyStackDiagram from '../components/videsign/family-stack-diagram.astro';
+import { buttonClasses, monoLabelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
 import { dateLabel } from '../lib/dates.mjs';
 import { getCatalog } from '../lib/repository-data.mjs';
+import '../styles/story.css';
 const { repositories, vivarium, pinsPending, status, builtAt } = await getCatalog();
-const product = repositories.find((repository) => repository.name === 'vivarium');
 const systems = vivarium.systems ?? [];
 const drifted = systems.filter((system) => status.vivarium.systems?.[system.name]?.drift === true).length;
 const layerOf = (layer) => systems.filter((system) => system.layer === layer).length;
 const short = (value) => (value ? value.slice(0, 7) : 'unknown');
-const direction = [
+const operabilityHref = '/docs/vivarium/operability';
+
+// Condensed from the synced first-run setup, model access and operability
+// pages. The label on each step is the one its record gives it.
+const steps = [
   {
-    href: 'https://github.com/Vidoxlabs/vivarium/blob/main/docs/vision/design-brief.md',
-    title: 'Vision brief',
-    body: 'What Vivarium is for and the direction it is being built toward.',
-    label: 'Read the brief'
+    title: 'Start with a conversation.',
+    body: 'The first screen is a chat with Guide, a built-in assistant that helps you learn the workspace and offers to set up assistants for the jobs you describe. Every setup question can be skipped.',
+    label: 'specified',
+    href: '/docs/vivarium/product/first-run-setup',
+    link: 'Read the first-run design'
   },
   {
-    href: 'https://github.com/Vidoxlabs/vivarium/tree/main/docs/product',
-    title: 'Product specifications',
-    body: 'The behaviour each system specifies. Specified, not yet shipped.',
-    label: 'Open the specifications'
+    title: 'Connect a model you already have.',
+    body: 'A subscription you already pay for, your own API key, or a model on your own computer. Keys stay in your operating system’s credential store, never in a file. Vivarium sells no tokens and puts no middleman between you and the vendor.',
+    label: 'specified',
+    href: '/docs/vivarium/product/model-access',
+    link: 'How model access works'
   },
   {
-    href: 'https://github.com/Vidoxlabs/vivarium/tree/main/docs/adr',
-    title: 'Architecture decisions',
-    body: 'The decisions that constrain the product, with their alternatives.',
-    label: 'Open the decisions'
+    title: 'Choose how much it does on its own.',
+    body: 'Pick one of five autonomy levels, from “Ask me first” to “Run in the background”. Nothing is preselected, and every question it asks you names the setting that caused it.',
+    label: 'implemented',
+    href: '/#how-it-works',
+    link: 'See the five levels'
+  },
+  {
+    title: 'Work together, and read what it did.',
+    body: 'It reads what you point it at, asks before it acts outside its bounds, and leaves a record of each session that you can export.',
+    label: 'implemented',
+    href: operabilityHref,
+    link: 'See what runs today'
   }
+];
+
+const direction = [
+  { href: '/docs/vivarium/vision/design-brief', title: 'Design brief', body: 'What Vivarium is for and where it is headed.' },
+  { href: '/docs/vivarium/roadmap/system-work', title: 'Roadmap', body: 'The next slice of work in each part, labelled planned, specified or implemented.' },
+  { href: 'https://github.com/Vidoxlabs/vivarium/tree/main/docs/adr', title: 'Architecture decisions', body: 'The decisions that shape the product, with their alternatives.' },
+  { href: 'https://github.com/Vidoxlabs/vivarium', title: 'Source on GitHub', body: 'The umbrella repository that pins every part by commit.' }
 ];
 ---
 
-<BaseLayout title="Vivarium | Vidoxlabs" description="Vivarium's product definition, system map and direction.">
-  <HeroBillboard
-    title="Vivarium"
-    eyebrow="Product"
-    lede={product?.summary || 'Vivarium documentation has not synced yet.'}
-    primaryHref="https://github.com/Vidoxlabs/vivarium"
-    primaryLabel="Read the product definition"
-    secondaryHref="/repositories"
-    secondaryLabel="Inspect the evidence"
-    factsHref="https://github.com/Vidoxlabs/vivarium/commits"
-    factsLabel="Pins update on every build"
-    factsTitle="What it contains"
-    facts={[
-      { label: 'Systems', value: String(systems.length || 7) },
-      { label: 'Pins', value: pinsPending ? 'Pending' : 'Current' },
-      { label: 'Interface', value: 'bloom' },
-      { label: 'Foundation', value: 'seed' }
-    ]}
-  >
-    <p class="max-w-prose border-t border-border-separator-primary-base pt-rhythm-4-base font-typography-family-sans-base text-typography-size-sm-base leading-typography-leading-normal-base text-text-content-secondary-base">
-      Seven public repositories, each with one job, pinned here by commit. Nothing on this page claims a capability is shipped unless its own repository says so.
-    </p>
-  </HeroBillboard>
+<BaseLayout title="Vivarium | Vidoxlabs" description="Vivarium is an open, local-first personal agent platform. How you use it, what it is built from, and what runs today.">
+  <section aria-labelledby="vivarium-title" class="lattice-story-hero lattice-story-hero--plain">
+    <div class="lattice-story-hero__copy">
+      <p class="lattice-story-kicker"><span>The product</span></p>
+      <h1 id="vivarium-title" class="lattice-story-display">Vivarium</h1>
+      <p class="lattice-story-lede">
+        A personal agent platform. You set up an assistant with a character and a job, give it a memory you agree to, and work alongside it. It runs on your own machine first, and every route it takes to a model, a file or a service is one you switched on.
+      </p>
+      <div class="flex flex-wrap items-center gap-gap-comfortable-default">
+        <a href="#using-vivarium" class={buttonClasses.cta}><span>How you use it</span><span aria-hidden="true">↓</span></a>
+        <a href="https://github.com/Vidoxlabs/vivarium" class={buttonClasses.secondary}><span>View the source</span><span aria-hidden="true">→</span></a>
+      </div>
+      <p class="lattice-story-note">Early and in active development. Each step below says whether it runs today or is still a design.</p>
+    </div>
+  </section>
 
-  <section aria-labelledby="systems-title" class="flex flex-col gap-rhythm-5-base">
+  <section id="using-vivarium" aria-labelledby="steps-title" class="flex flex-col gap-rhythm-8-base">
+    <div class="lattice-story-section-head">
+      <h2 id="steps-title" class="lattice-story-heading">How you use it.</h2>
+      <p class="lattice-story-lede">Four steps, from the first conversation to an assistant you trust with real work.</p>
+    </div>
+    <ol class="lattice-story-steps">
+      {steps.map((step, index) => (
+        <li>
+          <div class="lattice-story-steps__head">
+            <span aria-hidden="true" class="lattice-story-promise__number">{String(index + 1).padStart(2, '0')}</span>
+            <ClaimMaturityBadge label={step.label} />
+          </div>
+          <h3 class="lattice-story-promise__title">{step.title}</h3>
+          <p class="lattice-story-promise__body">{step.body}</p>
+          <p class="lattice-story-note"><a href={step.href}>{step.link}</a></p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section aria-labelledby="stack-title" class="lattice-story-band">
+    <div class="lattice-story-section-head">
+      <div class="flex flex-wrap items-center gap-gap-comfortable-default">
+        <h2 id="stack-title" class="lattice-story-heading">What it is built from.</h2>
+        <ClaimMaturityBadge label={pinsPending ? 'planned' : 'observed'} />
+      </div>
+      <p class="lattice-story-lede">
+        You only ever open the app, bloom. Behind it, four parts handle memory, context, tools and review, and never depend on each other directly. seed is the floor they all stand on, and trellis tests everything from outside. Select any part to read its role.
+      </p>
+    </div>
+    <FamilyStackDiagram repositories={repositories} />
+  </section>
+
+  <section aria-labelledby="direction-title" class="flex flex-col gap-rhythm-8-base">
+    <div class="lattice-story-section-head">
+      <div class="flex flex-wrap items-center gap-gap-comfortable-default">
+        <h2 id="direction-title" class="lattice-story-heading">Where it is going.</h2>
+        <ClaimMaturityBadge label="specified" />
+      </div>
+      <p class="lattice-story-lede">The plans and designs behind the product. They describe intended behaviour, not shipped behaviour.</p>
+    </div>
+    <ul class="lattice-story-links lattice-story-links--two" aria-label="Product direction documents">
+      {direction.map((item) => (
+        <li>
+          <a href={item.href} class="lattice-story-link">
+            <span class="lattice-story-link__title">{item.title}</span>
+            <span class="lattice-story-link__body">{item.body}</span>
+            <span aria-hidden="true" class="lattice-story-link__arrow">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="systems-title" class="lattice-story-evidence">
     <div class="flex flex-wrap items-end justify-between gap-gap-compact-default">
       <div class="flex flex-col gap-gap-dense-default">
-        <p class={monoLabelClasses}>System map</p>
-        <h2 id="systems-title" class={sectionHeadingClasses}>The seven systems and where they sit</h2>
+        <p class={monoLabelClasses}>For builders</p>
+        <h2 id="systems-title" class={sectionHeadingClasses}>Where each part stands today</h2>
       </div>
       <ClaimMaturityBadge label={pinsPending ? 'planned' : 'observed'} />
     </div>
@@ -113,19 +182,5 @@ const direction = [
       <summary>Show the system map as a diagram</summary>
       <SystemMap catalog={{ repositories, vivarium, status }} />
     </details>
-  </section>
-
-  <section aria-labelledby="direction-title" class="flex flex-col gap-rhythm-5-base border-t border-border-separator-primary-base pt-rhythm-8-base">
-    <div class="flex flex-wrap items-end justify-between gap-gap-compact-default">
-      <div class="flex flex-col gap-gap-dense-default">
-        <p class={monoLabelClasses}>Direction</p>
-        <h2 id="direction-title" class={sectionHeadingClasses}>Where the product is going</h2>
-      </div>
-      <ClaimMaturityBadge label="specified" />
-    </div>
-    <p class="max-w-prose font-typography-family-sans-base text-typography-size-md-base leading-typography-leading-normal-base text-pretty text-text-content-secondary-base">
-      These are direction and specification documents. They describe intended behaviour, not shipped behaviour.
-    </p>
-    <ActionList items={direction} label="Product direction documents" />
   </section>
 </BaseLayout>

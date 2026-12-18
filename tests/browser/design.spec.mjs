@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 const widths = [375, 768, 1280, 1440];
 
 test('pipeline captions never overlap and never clip at any width', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/about');
   const stages = page.locator('[data-pipeline-stage]');
   const count = await stages.count();
   expect(count).toBeGreaterThanOrEqual(5);

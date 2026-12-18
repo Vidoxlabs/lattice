@@ -7,13 +7,13 @@
   },
   "pages": {
     "/": {
-      "bytes": 230000,
-      "requests": 13,
+      "bytes": 196000,
+      "requests": 12,
       "longTasks": 10
     },
     "/vivarium": {
-      "bytes": 185000,
-      "requests": 12,
+      "bytes": 218000,
+      "requests": 14,
       "longTasks": 8
     },
     "/repositories": {
@@ -37,7 +37,7 @@
       "longTasks": 8
     },
     "/about": {
-      "bytes": 175000,
+      "bytes": 194000,
       "requests": 12,
       "longTasks": 8
     },

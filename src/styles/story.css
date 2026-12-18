@@ -1,0 +1,594 @@
+/* The plain-language pages: home, Vivarium and About. They explain the
+   product and the company in plain words, so their type is larger and their
+   surfaces quieter than the evidence pages. Every value is a
+   videsign token; the five autonomy levels take the five-bar accents in
+   order, so the brand rule reads as the ladder it stands for. */
+
+.lattice-story-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vi-space-rhythm-12-base);
+  align-items: center;
+  padding-block-start: var(--vi-space-rhythm-8-base);
+}
+
+@media (min-width: 64rem) {
+  .lattice-story-hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--vi-space-rhythm-16-base);
+    padding-block: var(--vi-space-rhythm-12-base);
+  }
+}
+
+.lattice-story-hero__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-6-base);
+}
+
+.lattice-story-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vi-space-rhythm-2-base);
+  margin: 0;
+  color: var(--vi-colors-text-content-secondary-base);
+  font-family: var(--vi-typography-typography-family-mono-base);
+  font-size: var(--vi-typography-typography-size-xs-base);
+  letter-spacing: var(--vi-typography-typography-tracking-wide-base);
+  text-transform: uppercase;
+}
+
+.lattice-story-kicker span:first-child {
+  color: var(--vi-colors-persona-accent-brand-base);
+}
+
+.lattice-story-display {
+  margin: 0;
+  max-inline-size: 14ch;
+  font-size: var(--vi-typography-typography-fluid-hero-base);
+  font-weight: var(--vi-typography-typography-weight-semibold-base);
+  letter-spacing: var(--vi-typography-typography-tracking-tight-base);
+  line-height: var(--vi-typography-typography-leading-none-base);
+}
+
+.lattice-story-heading {
+  margin: 0;
+  max-inline-size: 22ch;
+  font-size: var(--vi-typography-typography-fluid-h2-base);
+}
+
+.lattice-story-lede {
+  margin: 0;
+  max-inline-size: 38rem;
+  color: var(--vi-colors-text-content-secondary-base);
+  font-size: var(--vi-typography-typography-fluid-lede-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+  text-wrap: pretty;
+}
+
+.lattice-story-note,
+.lattice-story-footnote {
+  margin: 0;
+  color: var(--vi-colors-text-content-secondary-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+}
+
+.lattice-story-footnote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vi-space-rhythm-2-base);
+}
+
+.lattice-story-note a,
+.lattice-story-footnote a,
+.lattice-story-rule a {
+  color: var(--vi-colors-text-content-primary-base);
+  text-decoration: underline;
+}
+
+.lattice-story-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-4-base);
+}
+
+/* The illustration: a quiet window with one approval card. It is text, not
+   a screenshot, so it reads aloud and follows the theme. */
+.lattice-story-scene {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-3-base);
+  margin: 0;
+}
+
+.lattice-story-scene__window {
+  overflow: hidden;
+  border: 1px solid var(--vi-colors-border-separator-primary-base);
+  border-radius: var(--vi-spacing-layout-radius-glass-base);
+  background: var(--vi-colors-surface-background-secondary-base);
+  box-shadow: 0 var(--vi-space-rhythm-6-base) var(--vi-space-rhythm-16-base) color-mix(in srgb, var(--vi-colors-persona-accent-brand-base) 14%, transparent);
+}
+
+.lattice-story-scene__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vi-space-rhythm-2-base);
+  padding: var(--vi-space-rhythm-3-base) var(--vi-space-rhythm-4-base);
+  border-block-end: 1px solid var(--vi-colors-border-separator-primary-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+}
+
+.lattice-story-scene__agent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vi-space-rhythm-2-base);
+  font-weight: var(--vi-typography-typography-weight-semibold-base);
+}
+
+.lattice-story-scene__level {
+  color: var(--vi-colors-text-content-secondary-base);
+  font-family: var(--vi-typography-typography-family-mono-base);
+  font-size: var(--vi-typography-typography-size-xs-base);
+}
+
+.lattice-story-dot {
+  display: inline-block;
+  inline-size: var(--vi-size-indicator-dot-base);
+  block-size: var(--vi-size-indicator-dot-base);
+  border-radius: var(--vi-spacing-layout-radius-full-base);
+}
+
+.lattice-story-dot--brand {
+  background: var(--vi-colors-persona-accent-brand-base);
+}
+
+.lattice-story-scene__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-3-base);
+  padding: var(--vi-space-rhythm-5-base) var(--vi-space-rhythm-4-base);
+}
+
+.lattice-story-bubble {
+  max-inline-size: 85%;
+  margin: 0;
+  padding: var(--vi-space-rhythm-3-base) var(--vi-space-rhythm-4-base);
+  border-radius: var(--vi-spacing-layout-radius-standard-base);
+  background: var(--vi-colors-surface-background-tertiary-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+}
+
+.lattice-story-bubble--you {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--vi-colors-persona-accent-brand-base) 16%, var(--vi-colors-surface-background-secondary-base));
+}
+
+.lattice-story-approval {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-2-base);
+  padding: var(--vi-space-rhythm-4-base);
+  border: 1px solid var(--vi-colors-border-separator-primary-base);
+  border-inline-start: var(--vi-size-indicator-fivebar-base) solid var(--vi-colors-persona-accent-family-a-base);
+  border-radius: var(--vi-spacing-layout-radius-standard-base);
+  background: var(--vi-colors-surface-background-primary-base);
+}
+
+.lattice-story-approval__action {
+  margin: 0;
+  font-weight: var(--vi-typography-typography-weight-semibold-base);
+}
+
+.lattice-story-approval__why {
+  margin: 0;
+  color: var(--vi-colors-text-content-secondary-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+}
+
+.lattice-story-approval__link {
+  color: var(--vi-colors-text-content-primary-base);
+  text-decoration: underline;
+}
+
+.lattice-story-approval__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vi-space-rhythm-2-base);
+  padding-block-start: var(--vi-space-rhythm-1-base);
+}
+
+.lattice-story-chip {
+  padding: var(--vi-space-rhythm-1-base) var(--vi-space-rhythm-3-base);
+  border: 1px solid var(--vi-colors-border-separator-primary-base);
+  border-radius: var(--vi-spacing-layout-radius-control-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+}
+
+.lattice-story-chip--primary {
+  border-color: var(--vi-colors-surface-accent-brand-base);
+  background: var(--vi-colors-surface-accent-brand-base);
+  color: var(--vi-colors-text-content-on-accent-base);
+}
+
+.lattice-story-caption {
+  color: var(--vi-colors-text-content-secondary-base);
+  font-size: var(--vi-typography-typography-size-xs-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+}
+
+/* Three promises: open columns divided by a rule, not boxed cards. */
+.lattice-story-promises {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vi-space-rhythm-8-base);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .lattice-story-promises {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.lattice-story-promise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-3-base);
+  padding-block-start: var(--vi-space-rhythm-4-base);
+  border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
+}
+
+.lattice-story-promise__number {
+  color: var(--vi-colors-persona-accent-brand-base);
+  font-family: var(--vi-typography-typography-family-mono-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+}
+
+.lattice-story-promise__title {
+  margin: 0;
+  font-size: var(--vi-typography-typography-fluid-h3-base);
+}
+
+.lattice-story-promise__body {
+  margin: 0;
+  color: var(--vi-colors-text-content-secondary-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+  text-wrap: pretty;
+}
+
+/* The autonomy ladder sits on a tinted band so the page has one clear
+   centre of gravity. */
+.lattice-story-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-8-base);
+  padding: var(--vi-space-rhythm-12-base) var(--vi-spacing-layout-padding-large-base);
+  border-radius: var(--vi-spacing-layout-radius-glass-base);
+  background: var(--vi-colors-surface-background-secondary-base);
+  scroll-margin-block-start: var(--vi-space-rhythm-24-base);
+}
+
+.lattice-story-ladder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vi-space-rhythm-6-base);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lattice-story-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-2-base);
+}
+
+.lattice-story-step__bar {
+  display: block;
+  block-size: var(--vi-size-indicator-fivebar-base);
+  border-radius: var(--vi-spacing-layout-radius-full-base);
+  background: var(--lattice-step-accent);
+}
+
+/* Phone width: each bar grows across the row. */
+.lattice-story-step[data-level='1'] { --lattice-step-accent: var(--vi-colors-persona-accent-brand-base); --lattice-step-share: 20%; --lattice-step-rise: 1; }
+.lattice-story-step[data-level='2'] { --lattice-step-accent: var(--vi-colors-persona-accent-family-a-base); --lattice-step-share: 40%; --lattice-step-rise: 2; }
+.lattice-story-step[data-level='3'] { --lattice-step-accent: var(--vi-colors-persona-accent-family-b-base); --lattice-step-share: 60%; --lattice-step-rise: 3; }
+.lattice-story-step[data-level='4'] { --lattice-step-accent: var(--vi-colors-persona-accent-family-c-base); --lattice-step-share: 80%; --lattice-step-rise: 4; }
+.lattice-story-step[data-level='5'] { --lattice-step-accent: var(--vi-colors-persona-accent-family-d-base); --lattice-step-share: 100%; --lattice-step-rise: 5; }
+
+.lattice-story-step .lattice-story-step__bar {
+  inline-size: var(--lattice-step-share);
+}
+
+/* Wide: five columns, and each bar rises a step higher than the last. The
+   bars share one baseline and the text under them starts on one line. */
+@media (min-width: 64rem) {
+  .lattice-story-ladder {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--vi-space-rhythm-4-base);
+  }
+
+  .lattice-story-step {
+    display: grid;
+    grid-template-rows: calc(var(--vi-space-rhythm-4-base) * 5) auto auto 1fr;
+    align-content: start;
+    row-gap: var(--vi-space-rhythm-2-base);
+  }
+
+  .lattice-story-step .lattice-story-step__bar {
+    align-self: end;
+    inline-size: 100%;
+    block-size: calc(var(--vi-space-rhythm-4-base) * var(--lattice-step-rise));
+    margin-block-end: var(--vi-space-rhythm-2-base);
+    border-radius: var(--vi-spacing-layout-radius-control-base);
+  }
+}
+
+.lattice-story-step__level {
+  color: var(--vi-colors-text-content-secondary-base);
+  font-family: var(--vi-typography-typography-family-mono-base);
+  font-size: var(--vi-typography-typography-size-xs-base);
+  letter-spacing: var(--vi-typography-typography-tracking-wide-base);
+}
+
+.lattice-story-step__name {
+  margin: 0;
+  font-size: var(--vi-typography-typography-size-lg-base);
+}
+
+.lattice-story-step__body {
+  margin: 0;
+  color: var(--vi-colors-text-content-secondary-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+  text-wrap: pretty;
+}
+
+.lattice-story-rule {
+  margin: 0;
+  max-inline-size: 48rem;
+  padding-block-start: var(--vi-space-rhythm-4-base);
+  border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+}
+
+/* The seven parts, as a readable list of questions. */
+.lattice-story-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .lattice-story-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--vi-space-rhythm-12-base);
+  }
+}
+
+.lattice-story-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-2-base);
+  block-size: 100%;
+  padding-block: var(--vi-space-rhythm-5-base);
+  border-block-end: 1px solid var(--vi-colors-border-separator-primary-base);
+  text-decoration: none;
+  transition-property: color, border-color;
+}
+
+.lattice-story-part__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--vi-space-rhythm-3-base);
+}
+
+.lattice-story-part__label {
+  font-weight: var(--vi-typography-typography-weight-semibold-base);
+}
+
+.lattice-story-part__name {
+  color: var(--vi-colors-text-content-secondary-base);
+  font-family: var(--vi-typography-typography-family-mono-base);
+  font-size: var(--vi-typography-typography-size-xs-base);
+}
+
+.lattice-story-part__question {
+  font-size: var(--vi-typography-typography-size-lg-base);
+  line-height: var(--vi-typography-typography-leading-tight-base);
+  text-wrap: balance;
+}
+
+.lattice-story-part__role {
+  color: var(--vi-colors-text-content-secondary-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+}
+
+.lattice-story-part:hover {
+  border-block-end-color: var(--vi-colors-persona-accent-brand-base);
+}
+
+.lattice-story-part:hover .lattice-story-part__label {
+  color: var(--vi-colors-persona-accent-brand-base);
+}
+
+.lattice-story-closing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-6-base);
+  padding-block-start: var(--vi-space-rhythm-12-base);
+  border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
+}
+
+/* An in-page jump lands below the sticky header on every story page, not
+   only on the sections that happen to carry a band. */
+main section[id] {
+  scroll-margin-block-start: var(--vi-space-rhythm-24-base);
+}
+
+/* A single-column hero for the pages without an illustration. */
+.lattice-story-hero--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 64rem) {
+  .lattice-story-hero--plain {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-end: 0;
+  }
+}
+
+.lattice-story-hero--plain .lattice-story-display {
+  max-inline-size: 18ch;
+}
+
+.lattice-story-hero--plain .lattice-story-lede {
+  max-inline-size: 46rem;
+}
+
+/* Numbered steps with a maturity label each: how a person uses Vivarium. */
+.lattice-story-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vi-space-rhythm-8-base);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lattice-story-step;
+}
+
+@media (min-width: 48rem) {
+  .lattice-story-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--vi-space-rhythm-12-base);
+  }
+}
+
+.lattice-story-steps > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-3-base);
+  padding-block-start: var(--vi-space-rhythm-4-base);
+  border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
+}
+
+.lattice-story-steps__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vi-space-rhythm-2-base);
+}
+
+.lattice-story-steps a {
+  color: var(--vi-colors-text-content-primary-base);
+  text-decoration: underline;
+}
+
+/* A quiet link list: title, one line, arrow. Replaces stacks of cards. */
+.lattice-story-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .lattice-story-links--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--vi-space-rhythm-12-base);
+  }
+}
+
+.lattice-story-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--vi-space-rhythm-1-base) var(--vi-space-rhythm-4-base);
+  block-size: 100%;
+  padding-block: var(--vi-space-rhythm-4-base);
+  border-block-end: 1px solid var(--vi-colors-border-separator-primary-base);
+  text-decoration: none;
+  transition-property: color, border-color;
+}
+
+.lattice-story-link__title {
+  font-weight: var(--vi-typography-typography-weight-semibold-base);
+}
+
+.lattice-story-link__body {
+  grid-column: 1;
+  color: var(--vi-colors-text-content-secondary-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+}
+
+.lattice-story-link__arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--vi-colors-text-content-secondary-base);
+}
+
+.lattice-story-link:hover {
+  border-block-end-color: var(--vi-colors-persona-accent-brand-base);
+}
+
+.lattice-story-link:hover .lattice-story-link__title,
+.lattice-story-link:hover .lattice-story-link__arrow {
+  color: var(--vi-colors-persona-accent-brand-base);
+}
+
+/* The four claim labels, defined once, in plain words. */
+.lattice-story-labels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vi-space-rhythm-6-base);
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .lattice-story-labels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--vi-space-rhythm-12-base);
+  }
+}
+
+@media (min-width: 64rem) {
+  .lattice-story-labels {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.lattice-story-labels > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--vi-space-rhythm-3-base);
+}
+
+.lattice-story-labels dd {
+  margin: 0;
+  color: var(--vi-colors-text-content-secondary-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+}
+
+/* Evidence tucked at the end of a plain page keeps its own heading scale. */
+.lattice-story-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-5-base);
+  padding-block-start: var(--vi-space-rhythm-12-base);
+  border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
+}
