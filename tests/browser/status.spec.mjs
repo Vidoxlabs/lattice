@@ -30,3 +30,22 @@ test('the status API labels every field with its source and keeps its cache hone
   expect(['build', 'live']).toContain(seed.sources.ciConclusion);
   expect(payload.buildAt === null || typeof payload.buildAt).toBe('string');
 });
+
+test('when every row is live, the source labels name when the live read was made', async ({ page }) => {
+  // A status reply in which every field of every repository came from the
+  // live read. The observation time sits once, on the read itself.
+  const observedAt = '2026-12-18T15:30:00Z';
+  await page.route('**/api/status', async (route) => {
+    const real = await (await route.fetch()).json();
+    const repositories = Object.fromEntries(Object.entries(real.live.repositories).map(([name, status]) => [
+      name,
+      { ...status, sources: Object.fromEntries(Object.keys(status.sources).map((field) => [field, 'live'])) }
+    ]));
+    await route.fulfill({ json: { ...real, live: { ...real.live, observedAt, complete: true, repositories } } });
+  });
+  await page.goto('/repositories');
+  const label = page.locator('[data-status-group]').first().locator(':scope > [data-status-source]');
+  await expect(label).toHaveText(/^Live data, observed .*\d.* ET$/);
+  await page.goto('/repositories/seed');
+  await expect(page.locator('[data-status-repository="seed"] [data-status-source]').first()).toHaveText(/^Live data, observed .*\d.* ET$/);
+});
