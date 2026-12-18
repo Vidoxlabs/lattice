@@ -57,7 +57,7 @@
 
 .lattice-chat-sub {
   margin: 0;
-  font-family: var(--vi-typography-typography-family-mono-base);
+  font-family: var(--vi-typography-typography-family-sans-base);
   font-size: var(--vi-typography-typography-size-xs-base);
   color: var(--vi-colors-text-content-secondary-base);
 }
@@ -235,12 +235,24 @@
   background: var(--vi-colors-surface-background-secondary-base);
 }
 
-/* The full chat page reuses the same surface without the fixed frame. */
+/* The full chat page reuses the same surface without the fixed frame or the
+   glass rim, so the conversation is one plain panel at a readable width. */
 .lattice-chat-page .lattice-chat-surface {
   position: static;
   inset: auto;
   inline-size: 100%;
+  max-inline-size: 48rem;
   max-block-size: none;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.lattice-chat-page .lattice-chat-body {
+  border-radius: var(--vi-spacing-layout-radius-standard-base);
+  background: var(--vi-colors-surface-background-secondary-base);
 }
 
 .lattice-chat-page .lattice-chat-body {
