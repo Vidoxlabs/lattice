@@ -110,9 +110,11 @@
   font-size: var(--vi-typography-typography-size-md-base);
 }
 
+/* Inline code is a quiet tint, no outline, so a sentence full of names
+   still reads as a sentence. */
 .lattice-prose code {
-  padding: 0.1em 0.35em;
-  border: 1px solid var(--vi-colors-border-separator-primary-base);
+  padding: 0.05em 0.15em;
+  border: 0;
   border-radius: var(--vi-spacing-layout-radius-control-base);
   background: var(--vi-colors-surface-background-tertiary-base);
   color: var(--vi-colors-text-content-primary-base);
@@ -254,4 +256,12 @@
 .code-copy:hover {
   border-color: var(--vi-colors-text-content-secondary-base);
   color: var(--vi-colors-text-content-primary-base);
+}
+
+/* In a table, a code name is a single token: the column grows to fit it
+   rather than splitting "records.mjs" or "implemented" across lines. */
+.lattice-prose th code,
+.lattice-prose td code {
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
