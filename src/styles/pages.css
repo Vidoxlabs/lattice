@@ -100,8 +100,73 @@ h3 {
   .lattice-table--stack td::before {
     content: attr(data-label);
     color: var(--vi-colors-text-content-secondary-base);
-    font-family: var(--vi-typography-typography-family-mono-base);
+    font-family: var(--vi-typography-typography-family-sans-base);
     font-size: var(--vi-typography-typography-size-xs-base);
-    letter-spacing: var(--vi-typography-typography-tracking-wide-base);
+  }
+}
+
+/* The repositories tables: the name links to the repository's page, with its
+   one-line purpose under it. Status cells stay narrow and plain. */
+.lattice-repo-table th[scope='row'] {
+  font-weight: var(--vi-typography-typography-weight-regular-base);
+}
+
+/* The row header stays a table cell, so its bottom rule runs the full width;
+   the stacked name, kind and summary live in this inner block. */
+.lattice-repo-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-1-base);
+}
+
+.lattice-repo-name {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--vi-size-action-min-default);
+  color: var(--vi-colors-text-content-primary-base);
+  font-size: var(--vi-typography-typography-size-md-base);
+  font-weight: var(--vi-typography-typography-weight-semibold-base);
+  text-decoration: underline;
+  text-decoration-color: var(--vi-colors-border-separator-primary-base);
+}
+
+.lattice-repo-name:hover {
+  text-decoration-color: currentColor;
+}
+
+.lattice-repo-kind {
+  color: var(--vi-colors-text-content-secondary-base);
+  font-size: var(--vi-typography-typography-size-xs-base);
+  font-weight: var(--vi-typography-typography-weight-medium-base);
+}
+
+.lattice-repo-summary {
+  max-inline-size: 60ch;
+  color: var(--vi-colors-text-content-secondary-base);
+  text-wrap: pretty;
+}
+
+.lattice-repo-table td {
+  white-space: nowrap;
+  color: var(--vi-colors-text-content-primary-base);
+}
+
+@media (min-width: 48rem) {
+  .lattice-repo-table th[scope='row'] {
+    inline-size: 60%;
+  }
+
+  /* One line box as tall as the name link, so each status value sits on the
+     same line as the repository name beside it. */
+  .lattice-repo-table tbody td {
+    line-height: var(--vi-size-action-min-default);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .lattice-repo-table td {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    white-space: normal;
   }
 }

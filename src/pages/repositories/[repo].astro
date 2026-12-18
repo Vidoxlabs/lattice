@@ -1,11 +1,10 @@
 ---
 // Archetype: repository-showcase.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import HeroBillboard from '../../components/videsign/hero-billboard.astro';
-import KpiMetricStrip from '../../components/videsign/kpi-metric-strip.astro';
 import ClaimMaturityBadge from '../../components/videsign/claim-maturity-badge.astro';
 import RepositoryActivity from '../../components/diagrams/repository-activity.astro';
-import { labelClasses, sectionHeadingClasses } from '../../lib/ui-classes.mjs';
+import { actionRowClasses, bodyClasses, buttonClasses, displayHeadingClasses, labelClasses, ledeClasses, sectionHeadingClasses } from '../../lib/ui-classes.mjs';
+import { ciLabel } from '../../lib/ci-label.mjs';
 import { dateLabel } from '../../lib/dates.mjs';
 import { getCatalog, getRepository, sourceUrl } from '../../lib/repository-data.mjs';
 import { slugFor } from '../../lib/content/docs-corpus.mjs';
@@ -18,12 +17,14 @@ if (!repository) return Astro.redirect('/404');
 const { sources, builtAt } = await getCatalog();
 const short = (value) => (value ? value.slice(0, 7) : 'Unknown');
 const freshness = repository.status.docsFreshness.fresh === null ? 'Unknown' : repository.status.docsFreshness.fresh ? 'Current' : 'Sync pending';
-const metrics = [
-  { label: 'Checks', value: repository.status.ciConclusion ?? 'Unknown', note: 'latest recorded run', field: 'ci' },
-  { label: 'Docs', value: freshness, note: 'synced at the head' },
-  { label: 'Open pull requests', value: String(repository.status.openPrCount ?? 'Unknown'), note: 'public count', field: 'openPrCount' },
-  { label: 'Package version', value: repository.version ?? 'Not published', note: 'from the pinned package manifest' }
+const kindLabel = { umbrella: 'The Vivarium product', docs: 'Documentation hub', design: 'Design system', site: 'Website', system: 'Part of Vivarium' };
+const status = [
+  { label: 'Checks', value: ciLabel(repository.status.ciConclusion), field: 'ci', ci: repository.status.ciConclusion ?? 'unknown' },
+  { label: 'Docs', value: freshness },
+  { label: 'Open pull requests', value: String(repository.status.openPrCount ?? 'Unknown'), field: 'openPrCount' },
+  { label: 'Package version', value: repository.version ?? 'Not published' }
 ];
+const statusOrigin = sources.status === 'site' ? 'Gathered by this site at build time.' : sources.status === 'docs' ? 'Published by the documentation hub.' : 'Read from a labelled committed snapshot.';
 const pins = [
   { label: 'Pinned commit', value: repository.pin ? short(repository.pin) : 'Not pinned', href: repository.pin ? `https://github.com/Vidoxlabs/${repository.name}/commit/${repository.pin}` : null },
   { label: 'Repository head', value: short(repository.repositoryHead), href: repository.repositoryHead ? `https://github.com/Vidoxlabs/${repository.name}/commit/${repository.repositoryHead}` : null },
@@ -42,41 +43,82 @@ const docsHref = (file) => {
   return slug === null ? sourceUrl(repository.name, repository.head, file.path) : `/docs/${slug}`;
 };
 ---
-<BaseLayout title={`${repository.name} | Vidoxlabs`} description={repository.summary || `${repository.name} repository evidence.`} family={repository.name}>
-  <HeroBillboard
-    title={repository.name}
-    eyebrow={repository.kind}
-    lede={repository.summary || 'Documentation has not synced yet.'}
-    primaryHref={`https://github.com/Vidoxlabs/${repository.name}`}
-    primaryLabel="Open the repository"
-    secondaryHref={sourceUrl(repository.name, repository.head)}
-    secondaryLabel="Read the source README"
-    factsHref={`https://github.com/Vidoxlabs/${repository.name}/commits`}
-    factsLabel="Every commit on the public repository"
-    factsTitle="Pin and head"
-    facts={[
-      { label: 'Pinned at', value: short(repository.pin) },
-      { label: 'Head', value: short(repository.repositoryHead) },
-      { label: 'Drift', value: repository.drift === null ? 'Unknown' : repository.drift ? 'Differs' : 'None' },
-      { label: 'Docs', value: freshness }
-    ]}
-  >
-    <p class="max-w-prose border-t border-border-separator-primary-base pt-rhythm-4-base font-typography-family-sans-base text-typography-size-sm-base leading-typography-leading-normal-base text-text-content-secondary-base">
-      Status is {sources.status === 'site' ? 'gathered by this site at build time' : sources.status === 'docs' ? 'published by the documentation hub' : 'read from a labelled committed snapshot'}.
-    </p>
-  </HeroBillboard>
+<BaseLayout title={`${repository.name} | Vidoxlabs`} description={repository.summary || `${repository.name} repository.`} family={repository.name}>
+  <section aria-labelledby="repository-title" class="flex flex-col gap-gap-comfortable-default">
+    <p class={labelClasses}>{kindLabel[repository.kind] ?? repository.kind}</p>
+    <h1 id="repository-title" class={`${displayHeadingClasses} vi-heading-display`}>{repository.name}</h1>
+    <p class={ledeClasses}>{repository.summary || 'Documentation has not synced yet.'}</p>
+    <div class={`${actionRowClasses} pt-rhythm-3-base`}>
+      <a href={`https://github.com/Vidoxlabs/${repository.name}`} class={buttonClasses.cta}><span>Open on GitHub</span><span aria-hidden="true">→</span></a>
+      <a href={sourceUrl(repository.name, repository.head)} class={buttonClasses.secondary}><span>Read the README</span><span aria-hidden="true">→</span></a>
+    </div>
+  </section>
 
-  <KpiMetricStrip items={metrics} title="Repository status" statusRepository={repository.name} statusUpdated={builtAt} />
+  <section aria-labelledby="status-title" class="flex flex-col gap-rhythm-4-base" data-status-repository={repository.name}>
+    <h2 id="status-title" class={sectionHeadingClasses}>Status</h2>
+    <dl class="grid grid-cols-2 gap-x-rhythm-6-base gap-y-rhythm-4-base border-y border-border-separator-primary-base py-rhythm-4-base lg:grid-cols-4">
+      {status.map((item) => (
+        <div class="flex min-w-0 flex-col gap-gap-dense-default">
+          <dt class={labelClasses}>{item.label}</dt>
+          <dd data-status-field={item.field || undefined} data-ci={item.ci} class="break-words font-typography-family-sans-base text-typography-size-lg-base font-typography-weight-semibold-base tabular-nums text-text-content-primary-base">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="flex flex-wrap gap-x-gap-compact-default font-typography-family-sans-base text-typography-size-xs-base text-text-content-secondary-base tabular-nums">
+      <span data-status-source>{builtAt ? `Build data from ${dateLabel(builtAt)}` : 'Live data unavailable'}</span>
+      <span>{statusOrigin}</span>
+    </p>
+  </section>
+
+  <section aria-labelledby="quickstart-title" class="flex flex-col gap-rhythm-4-base">
+    <h2 id="quickstart-title" class={sectionHeadingClasses}>Quickstart</h2>
+    {repository.quickstart
+      ? <div class="lattice-prose"><pre><code>{repository.quickstart}</code></pre></div>
+      : repository.readmeState === 'blocked'
+        ? <p class={bodyClasses}>The synced README did not pass the public-safety scan, so the site shows none of its text.</p>
+        : <p class={bodyClasses}>No quickstart block is present in the synced README.</p>}
+  </section>
+
+  <section aria-labelledby="docs-title" class="flex flex-col gap-rhythm-4-base">
+    <div class="flex flex-wrap items-end justify-between gap-gap-compact-default">
+      <h2 id="docs-title" class={sectionHeadingClasses}>Documentation</h2>
+      <a href="/docs" class="inline-flex min-h-action-min-default items-center gap-gap-compact-default font-typography-family-sans-base text-typography-size-sm-base text-text-content-secondary-base hover:text-text-content-primary-base">All documentation<span aria-hidden="true">→</span></a>
+    </div>
+    {repository.docsFiles.length === 0 && (
+      <p class={bodyClasses}>
+        {repository.name === 'docs'
+          ? 'Its pages publish through the documentation hub; browse them from the docs index.'
+          : 'Its documentation is not carried by the sync manifest; read it at the source repository.'}
+      </p>
+    )}
+    <div class="gap-x-rhythm-8-base sm:columns-2">
+      {groups.map((group) => (
+        <div class="mb-rhythm-6-base flex break-inside-avoid flex-col gap-gap-dense-default">
+          <h3 class={labelClasses}>{groupTitle(group)}</h3>
+          <ul class="flex list-none flex-col border-t border-border-separator-primary-base">
+            {repository.docsFiles.filter((file) => groupKey(file.path) === group).map((file) => (
+              <li>
+                <a href={docsHref(file)} class="flex min-h-action-min-default items-center justify-between gap-gap-compact-default border-b border-border-separator-primary-base font-typography-family-sans-base text-typography-size-sm-base text-text-content-primary-base underline decoration-transparent hover:decoration-current">
+                  <span class="truncate">{group === '' ? file.path : file.path.slice(group.length + 1)}</span>
+                  {file.path.includes('/adr/') && <span class="shrink-0 text-typography-size-xs-base text-text-content-secondary-base">Decision record</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
 
   <section aria-labelledby="pins-title" class="flex flex-col gap-rhythm-4-base">
     <div class="flex flex-wrap items-center justify-between gap-gap-compact-default">
       <div class="flex flex-col gap-gap-dense-default">
-        <p class={labelClasses}>Provenance</p>
-        <h2 id="pins-title" class={sectionHeadingClasses}>Pins and drift</h2>
+        <h2 id="pins-title" class={sectionHeadingClasses}>For contributors</h2>
+        <p class={bodyClasses}>Which commit the product pins, whether the repository has moved past it, and when it last changed.</p>
       </div>
       <ClaimMaturityBadge label={repository.pin ? 'observed' : 'planned'} />
     </div>
-    <dl data-status-repository={repository.name} class="grid grid-cols-1 gap-rhythm-4-base rounded-layout-radius-standard-base border border-border-separator-primary-base bg-surface-background-secondary-base p-layout-padding-large-base sm:grid-cols-2 lg:grid-cols-3">
+    <dl data-status-repository={repository.name} class="grid grid-cols-1 gap-rhythm-4-base border-y border-border-separator-primary-base py-rhythm-4-base sm:grid-cols-2 lg:grid-cols-3">
       {pins.map((pin) => (
         <div class="flex min-w-0 flex-col gap-gap-dense-default">
           <dt class={labelClasses}>{pin.label}</dt>
@@ -90,50 +132,4 @@ const docsHref = (file) => {
   </section>
 
   <RepositoryActivity repository={repository} />
-
-  <section aria-labelledby="quickstart-title" class="flex flex-col gap-rhythm-4-base">
-    <div class="flex flex-col gap-gap-dense-default">
-      <p class={labelClasses}>First step</p>
-      <h2 id="quickstart-title" class={sectionHeadingClasses}>Quickstart</h2>
-    </div>
-    {repository.quickstart
-      ? <div class="lattice-prose"><pre><code>{repository.quickstart}</code></pre></div>
-      : repository.readmeState === 'blocked'
-        ? <p class="max-w-prose font-typography-family-sans-base text-typography-size-sm-base text-text-content-secondary-base">The synced README did not pass the public-safety scan, so the site shows none of its text.</p>
-        : <p class="max-w-prose font-typography-family-sans-base text-typography-size-sm-base text-text-content-secondary-base">No quickstart block is present in the synced README.</p>}
-  </section>
-
-  <section aria-labelledby="docs-title" class="flex flex-col gap-rhythm-4-base">
-    <div class="flex flex-wrap items-end justify-between gap-gap-compact-default">
-      <div class="flex flex-col gap-gap-dense-default">
-        <p class={labelClasses}>Documentation</p>
-        <h2 id="docs-title" class={sectionHeadingClasses}>Pages for this repository</h2>
-      </div>
-      <a href="/docs" class="inline-flex min-h-action-min-default items-center gap-gap-compact-default font-typography-family-mono-base text-typography-size-xs-base text-text-content-secondary-base hover:text-text-content-primary-base">All documentation<span aria-hidden="true">→</span></a>
-    </div>
-    {repository.docsFiles.length === 0 && (
-      <p class="max-w-prose font-typography-family-sans-base text-typography-size-sm-base text-text-content-secondary-base">
-        {repository.name === 'docs'
-          ? 'Its pages publish through the documentation hub; browse them from the docs index.'
-          : 'Its documentation is not carried by the sync manifest; read it at the source repository.'}
-      </p>
-    )}
-    <div class="grid grid-cols-1 gap-rhythm-4-base sm:grid-cols-2">
-      {groups.map((group) => (
-        <div class="flex flex-col gap-gap-compact-default rounded-layout-radius-standard-base border border-border-separator-primary-base bg-surface-background-secondary-base p-layout-padding-medium-base">
-          <p class={labelClasses}>{groupTitle(group)}</p>
-          <ul class="flex list-none flex-col">
-            {repository.docsFiles.filter((file) => groupKey(file.path) === group).map((file) => (
-              <li>
-                <a href={docsHref(file)} class="flex min-h-action-min-default items-center justify-between gap-gap-compact-default border-b border-border-separator-primary-base font-typography-family-mono-base text-typography-size-xs-base text-text-content-secondary-base hover:text-text-content-primary-base">
-                  <span class="truncate">{group === '' ? file.path : file.path.slice(group.length + 1)}</span>
-                  {file.path.includes('/adr/') && <span class="shrink-0 rounded-layout-radius-full-base bg-surface-background-tertiary-base px-rhythm-1-base">ADR</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  </section>
 </BaseLayout>

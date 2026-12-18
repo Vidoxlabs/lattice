@@ -1,30 +1,78 @@
 ---
-// Archetype: repository-showcase.
+// Every public repository, read as two tables: the parts of Vivarium, then the
+// repositories that support it. Each row is generated from the catalog and
+// carries one status island that /api/status refreshes in place; one label per
+// table says whether its values come from the build or from a live read.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import HeroBillboard from '../../components/videsign/hero-billboard.astro';
-import FilterableCatalogGrid from '../../components/videsign/filterable-catalog-grid.astro';
-import KpiMetricStrip from '../../components/videsign/kpi-metric-strip.astro';
 import DocsFreshness from '../../components/diagrams/docs-freshness.astro';
 import { getCatalog } from '../../lib/repository-data.mjs';
+import { ciLabel } from '../../lib/ci-label.mjs';
 import { dateLabel } from '../../lib/dates.mjs';
-const { repositories, manifest } = await getCatalog();
+import { actionRowClasses, buttonClasses, displayHeadingClasses, ledeClasses, sectionHeadingClasses, bodyClasses } from '../../lib/ui-classes.mjs';
+const { repositories, builtAt } = await getCatalog();
 const systems = repositories.filter((repository) => repository.kind === 'system');
+const supporting = repositories.filter((repository) => repository.kind !== 'system');
+const mitParts = systems.filter((repository) => repository.license === 'MIT').length;
+const licenseLine = mitParts === systems.length ? `All ${systems.length} parts of Vivarium are public on GitHub under the MIT license.` : `${mitParts} of the ${systems.length} parts of Vivarium record the MIT license.`;
 const passing = systems.filter((repository) => repository.status.ciConclusion === 'success').length;
-const current = systems.filter((repository) => repository.status.docsFreshness.fresh === true).length;
-const metrics = [
-  { label: 'Repositories', value: String(repositories.length), note: 'public catalog' },
-  { label: 'Systems', value: String(systems.length), note: 'pinned by the product' },
-  { label: 'Checks passing', value: `${passing} of ${systems.length}`, note: 'latest recorded run' },
-  { label: 'Docs current', value: `${current} of ${systems.length}`, note: 'synced at the head' }
+const kindLabel = { umbrella: 'Product', docs: 'Documentation hub', design: 'Design system', site: 'Website', system: 'Part of Vivarium' };
+const freshnessLabel = (repository) => (repository.status.docsFreshness.fresh === null ? 'Unknown' : repository.status.docsFreshness.fresh ? 'Current' : 'Sync pending');
+const sourceLabel = builtAt ? `Build data from ${dateLabel(builtAt)}` : 'Live data unavailable';
+const tables = [
+  {
+    id: 'parts',
+    title: 'The parts of Vivarium',
+    intro: `Vivarium is built from ${systems.length} open parts, each in its own repository. Checks passed on ${passing} of ${systems.length} at the last recorded run.`,
+    rows: systems
+  },
+  {
+    id: 'supporting',
+    title: 'Supporting repositories',
+    intro: 'The product’s umbrella repository, the documentation hub, the design system and this website.',
+    rows: supporting
+  }
 ];
 ---
-<BaseLayout title="Repositories | Vidoxlabs" description="Public Vidoxlabs repositories and their sourced status.">
-  <HeroBillboard
-    title="Repositories"
-    eyebrow="Public catalog"
-    lede="Every public repository, with the documentation provenance and the recorded CI, activity and freshness behind it. Nothing here is typed by hand."
-  />
-  <KpiMetricStrip items={metrics} title="Catalog summary" updated={manifest.generatedAt ? `Manifest ${dateLabel(manifest.generatedAt)}` : ''} />
-  <FilterableCatalogGrid repositories={repositories} />
+<BaseLayout title="Repositories | Vidoxlabs" description="Every public Vidoxlabs repository: the parts of Vivarium and the repositories that support them.">
+  <section aria-labelledby="repositories-title" class="flex flex-col gap-gap-comfortable-default">
+    <h1 id="repositories-title" class={`${displayHeadingClasses} vi-heading-display`}>Repositories</h1>
+    <p class={ledeClasses}>{licenseLine} Pick a repository to see what it does, how to install it and where its documentation lives.</p>
+    <div class={`${actionRowClasses} pt-rhythm-3-base`}>
+      <a href="https://github.com/Vidoxlabs" class={buttonClasses.cta}><span>Vidoxlabs on GitHub</span><span aria-hidden="true">→</span></a>
+      <a href="/vivarium" class={buttonClasses.secondary}><span>How the parts fit together</span><span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  {tables.map((table) => (
+    <section aria-labelledby={`${table.id}-title`} class="flex flex-col gap-rhythm-4-base" data-status-group>
+      <div class="flex flex-col gap-gap-dense-default">
+        <h2 id={`${table.id}-title`} class={sectionHeadingClasses}>{table.title}</h2>
+        <p class={bodyClasses}>{table.intro}</p>
+      </div>
+      <table class="lattice-table lattice-table--stack lattice-repo-table">
+        <thead>
+          <tr><th scope="col">Repository</th><th scope="col">Checks</th><th scope="col">Docs</th><th scope="col">Open pull requests</th></tr>
+        </thead>
+        <tbody>
+          {table.rows.map((repository) => (
+            <tr data-status-repository={repository.name} data-repository-kind={repository.kind}>
+              <th scope="row">
+                <div class="lattice-repo-cell">
+                  <a href={`/repositories/${repository.name}`} class="lattice-repo-name">{repository.name}</a>
+                  {table.id === 'supporting' && <span class="lattice-repo-kind">{kindLabel[repository.kind] ?? repository.kind}</span>}
+                  <span class="lattice-repo-summary">{repository.summary || 'Documentation has not synced yet.'}</span>
+                </div>
+              </th>
+              <td data-label="Checks" data-status-field="ci" data-ci={repository.status.ciConclusion}>{ciLabel(repository.status.ciConclusion)}</td>
+              <td data-label="Docs">{freshnessLabel(repository)}</td>
+              <td data-label="Open pull requests" data-status-field="openPrCount">{repository.status.openPrCount ?? 'Unknown'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="font-typography-family-sans-base text-typography-size-xs-base text-text-content-secondary-base tabular-nums" data-status-source>{sourceLabel}</p>
+    </section>
+  ))}
+
   <DocsFreshness catalog={{ repositories }} />
 </BaseLayout>
