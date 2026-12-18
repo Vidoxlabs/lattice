@@ -1,23 +1,28 @@
 const root = document.documentElement;
-const themeToggle = document.querySelector('[data-theme-toggle]');
+// The header carries one theme switch on wide screens and the menu sheet
+// carries another on phones; both read and set the same state.
+const themeToggles = [...document.querySelectorAll('[data-theme-toggle]')];
 const motionToggle = document.querySelector('[data-motion-toggle]');
 const motionLabel = document.querySelector('[data-motion-label]');
 
 function applyTheme(theme) {
   root.dataset.theme = theme;
-  if (!themeToggle) return;
-  themeToggle.setAttribute('aria-pressed', String(theme === 'light'));
-  themeToggle.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`);
-  themeToggle.textContent = theme === 'light' ? 'Dark theme' : 'Light theme';
+  for (const toggle of themeToggles) {
+    toggle.setAttribute('aria-pressed', String(theme === 'light'));
+    toggle.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`);
+    toggle.textContent = theme === 'light' ? 'Dark theme' : 'Light theme';
+  }
 }
 
 const saved = localStorage.getItem('lattice-theme');
 applyTheme(saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-themeToggle?.addEventListener('click', () => {
-  const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-  localStorage.setItem('lattice-theme', theme);
-  applyTheme(theme);
-});
+for (const toggle of themeToggles) {
+  toggle.addEventListener('click', () => {
+    const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('lattice-theme', theme);
+    applyTheme(theme);
+  });
+}
 
 function applyMotion(paused) {
   root.dataset.motion = paused ? 'paused' : 'running';

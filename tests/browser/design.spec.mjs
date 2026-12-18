@@ -50,17 +50,46 @@ test('the chat control fits in the header at phone width and opens a bottom shee
   const target = await launcher.boundingBox();
   expect(target?.width).toBeGreaterThanOrEqual(44);
   expect(target?.height).toBeGreaterThanOrEqual(44);
-  // Every header control stays inside the viewport; nothing is pushed off.
-  const overflow = await header.locator('a, button').evaluateAll((nodes) => nodes
-    .filter((node) => node instanceof HTMLElement && node.offsetParent !== null)
-    .filter((node) => node.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
-    .map((node) => node.textContent?.trim()));
-  expect(overflow).toEqual([]);
+  // Every header control, measured by its box and by the extent of what it
+  // draws, stays inside the viewport and clear of its neighbours, at the
+  // narrowest supported width as well as at 375px.
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 812 });
+    const clashes = await header.locator('a, button').evaluateAll((nodes) => {
+      const visible = nodes.filter((node) => node instanceof HTMLElement && node.offsetParent !== null);
+      const extents = visible.map((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const box = node.getBoundingClientRect();
+        const ink = range.getBoundingClientRect();
+        return { name: node.textContent?.trim() || node.getAttribute('aria-label') || '', left: Math.min(box.left, ink.left), right: Math.max(box.right, ink.right) };
+      });
+      const found = extents.filter((extent) => extent.left < -0.5 || extent.right > document.documentElement.clientWidth + 0.5).map((extent) => `${extent.name} leaves the viewport`);
+      for (let index = 1; index < extents.length; index += 1) {
+        if (extents[index].left < extents[index - 1].right - 0.5) found.push(`${extents[index - 1].name} overlaps ${extents[index].name}`);
+      }
+      return found;
+    });
+    expect(clashes, `header controls at ${width}px`).toEqual([]);
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
   await launcher.click();
   const dock = page.locator('[data-chat-surface="dock"]');
   await expect(dock).toBeVisible();
   const sheet = await dock.boundingBox();
   expect(sheet ? sheet.y + sheet.height : 0).toBeCloseTo(812, 0);
+});
+
+test('at phone width the theme switch lives in the menu sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const root = page.locator('html');
+  const before = await root.getAttribute('data-theme');
+  await expect(page.locator('[data-videsign="site-header-island"] [data-theme-toggle]')).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const sheet = page.locator('#site-nav-sheet');
+  await sheet.locator('[data-theme-toggle]').click();
+  await expect(root).not.toHaveAttribute('data-theme', before ?? '');
 });
 
 test('keyboard focus is always visible', async ({ page }) => {
