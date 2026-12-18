@@ -1,66 +1,115 @@
 ---
+// Who builds Vivarium and how: plain words first, then how this site keeps
+// itself current, from the same generated pipeline the build ran.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroBillboard from '../components/videsign/hero-billboard.astro';
-import ActionList from '../components/videsign/action-list.astro';
+import ClaimMaturityBadge from '../components/videsign/claim-maturity-badge.astro';
 import PipelineFlow from '../components/diagrams/pipeline-flow.astro';
-import { ledeClasses, monoLabelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
+import { buttonClasses } from '../lib/ui-classes.mjs';
 import { getCatalog } from '../lib/repository-data.mjs';
-// How this site stays current: the same generated pipeline the build ran,
-// with the documentation freshness it recorded.
+import '../styles/story.css';
 const { repositories, manifest, status, sources, snapshot } = await getCatalog();
 const systems = repositories.filter((repository) => repository.kind === 'system');
 const fresh = systems.filter((repository) => repository.status.docsFreshness.fresh === true).length;
-const evidence = [
-  { title: 'Vivarium product umbrella', body: 'The product definition, the seven system pins and the launch decisions.', href: 'https://github.com/Vidoxlabs/vivarium', label: 'Product source' },
-  { title: 'Documentation hub', body: 'The self-updating hub every page on this site is rendered from.', href: 'https://github.com/Vidoxlabs/docs', label: 'Docs source' },
-  { title: 'Multi-point testing', body: 'The probes that check every system from outside its own call path.', href: 'https://github.com/Vidoxlabs/trellis', label: 'Test source' },
-  { title: 'Every public repository', body: 'The whole catalog, with its recorded status and freshness.', href: 'https://github.com/Vidoxlabs', label: 'Public catalog' }
+
+const principles = [
+  {
+    title: 'Everything is open.',
+    body: 'Every part of Vivarium is public on GitHub under the MIT licence, and so are this site, the documentation hub and the design system.'
+  },
+  {
+    title: 'Claims come with evidence.',
+    body: 'Every statement about the product carries a label and links to the record behind it. Where evidence is missing, the page stays blank rather than guessing.'
+  },
+  {
+    title: 'You stay in charge.',
+    body: 'Vivarium runs on your own machine first, uses models you bring, and does nothing on its own until you choose how much it may do.'
+  }
+];
+
+// Wording from the operability record in the Vivarium documentation, which
+// defines the four labels the whole family uses.
+const labels = [
+  { label: 'implemented', body: 'In the code, and exercised by tests.' },
+  { label: 'specified', body: 'A published design defines it. Not built yet.' },
+  { label: 'planned', body: 'Named on the roadmap. Not designed yet.' },
+  { label: 'observed', body: 'Seen working in a dated run, with the evidence recorded.' }
+];
+
+const contribute = [
+  { title: 'Browse the projects', body: 'Every repository, with its build state and how current its documentation is.', href: '/repositories' },
+  { title: 'Read the documentation', body: 'Each part’s own docs, synced and verified.', href: '/docs' },
+  { title: 'Contribute to this site', body: 'Its contribution rules, including how to run its checks.', href: 'https://github.com/Vidoxlabs/lattice/blob/main/CONTRIBUTING.md' },
+  { title: 'Report a security issue', body: 'Where to send it and what to expect back.', href: '/security' }
 ];
 ---
-<BaseLayout title="About Vidoxlabs" description="Vidoxlabs LLC, its public product and engineering method.">
-  <HeroBillboard
-    title="About Vidoxlabs"
-    eyebrow="The company"
-    lede="Vidoxlabs LLC is a Florida limited liability company building Vivarium, an open, local-first personal agent platform."
-    primaryHref="/vivarium"
-    primaryLabel="Understand Vivarium"
-    secondaryHref="/repositories"
-    secondaryLabel="Inspect the evidence"
-    factsTitle="Working in public"
-    factsHref="https://github.com/Vidoxlabs"
-    factsLabel="All public repositories"
-    facts={[
-      { label: 'Product', value: 'Vivarium' },
-      { label: 'Systems', value: 'Seven' },
-      { label: 'Source', value: 'Public' },
-      { label: 'Evidence', value: 'Commits and tests' }
-    ]}
-  />
-
-  <section aria-labelledby="evidence-title" class="flex flex-col gap-rhythm-5-base">
-    <div class="flex flex-col gap-gap-dense-default">
-      <p class={monoLabelClasses}>Open evidence</p>
-      <h2 id="evidence-title" class={sectionHeadingClasses}>Nothing here asks to be taken on trust</h2>
-      <p class={ledeClasses}>The product umbrella, seven systems, documentation hub and design system are public. Tests, source commits, specifications and documentation provide the evidence behind every page.</p>
+<BaseLayout title="About Vidoxlabs" description="Vidoxlabs builds Vivarium, an open, local-first personal agent platform, in public. How we work, what our labels mean, and how to contribute.">
+  <section aria-labelledby="about-title" class="lattice-story-hero lattice-story-hero--plain">
+    <div class="lattice-story-hero__copy">
+      <p class="lattice-story-kicker"><span>The company</span></p>
+      <h1 id="about-title" class="lattice-story-display">We build Vivarium in the open.</h1>
+      <p class="lattice-story-lede">
+        Vidoxlabs LLC is a Florida company building Vivarium, an open, local-first platform for personal AI assistants that work with you and for you.
+      </p>
+      <div class="flex flex-wrap items-center gap-gap-comfortable-default">
+        <a href="/vivarium" class={buttonClasses.cta}><span>Meet Vivarium</span><span aria-hidden="true">→</span></a>
+        <a href="https://github.com/Vidoxlabs" class={buttonClasses.secondary}><span>Vidoxlabs on GitHub</span><span aria-hidden="true">→</span></a>
+      </div>
     </div>
-    <ActionList items={evidence} label="Public records for this site" />
   </section>
 
-  <PipelineFlow pipeline={{ manifest, status, sources, snapshot }} freshness={{ freshCount: fresh, systemCount: systems.length }} />
-
-  <section aria-labelledby="contribute-title" class="flex flex-col gap-rhythm-5-base border-t border-border-separator-primary-base pt-rhythm-8-base">
-    <div class="flex flex-col gap-gap-dense-default">
-      <p class={monoLabelClasses}>Contribute</p>
-      <h2 id="contribute-title" class={sectionHeadingClasses}>Start with the repository that owns the change</h2>
-      <p class={ledeClasses}>Each public repository carries its own agent guidance, contribution rules, tests and security policy. Read the one you are changing before you change it.</p>
+  <section aria-labelledby="principles-title" class="flex flex-col gap-rhythm-8-base">
+    <div class="lattice-story-section-head">
+      <h2 id="principles-title" class="lattice-story-heading">How we work.</h2>
     </div>
-    <ActionList
-      columns={1}
-      label="Ways to contribute"
-      items={[
-        { title: 'Choose a repository', body: 'Compare the catalog, its CI state and how current its documentation is.', href: '/repositories', label: 'Open the catalog' },
-        { title: 'Contribute to this site', body: 'The contribution rules for the site you are reading, including how to run its checks.', href: 'https://github.com/Vidoxlabs/lattice/blob/main/CONTRIBUTING.md', label: 'Read CONTRIBUTING' }
-      ]}
-    />
+    <ol class="lattice-story-promises">
+      {principles.map((principle, index) => (
+        <li class="lattice-story-promise">
+          <span aria-hidden="true" class="lattice-story-promise__number">{String(index + 1).padStart(2, '0')}</span>
+          <h3 class="lattice-story-promise__title">{principle.title}</h3>
+          <p class="lattice-story-promise__body">{principle.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section aria-labelledby="labels-title" class="lattice-story-band">
+    <div class="lattice-story-section-head">
+      <h2 id="labels-title" class="lattice-story-heading">What our labels mean.</h2>
+      <p class="lattice-story-lede">You will see these four labels across the site. They say how far along each claim is, so nothing planned reads as shipped.</p>
+    </div>
+    <dl class="lattice-story-labels">
+      {labels.map((item) => (
+        <div>
+          <dt><ClaimMaturityBadge label={item.label} /></dt>
+          <dd>{item.body}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section aria-labelledby="current-title" class="flex flex-col gap-rhythm-8-base">
+    <div class="lattice-story-section-head">
+      <h2 id="current-title" class="lattice-story-heading">How this site stays current.</h2>
+      <p class="lattice-story-lede">Nobody edits this site by hand to describe the product. Each part writes its own documentation, the documentation hub verifies it, and this site rebuilds every day from what was verified.</p>
+    </div>
+    <PipelineFlow pipeline={{ manifest, status, sources, snapshot }} freshness={{ freshCount: fresh, systemCount: systems.length }} />
+  </section>
+
+  <section aria-labelledby="contribute-title" class="flex flex-col gap-rhythm-8-base">
+    <div class="lattice-story-section-head">
+      <h2 id="contribute-title" class="lattice-story-heading">Get involved.</h2>
+      <p class="lattice-story-lede">Each repository carries its own contribution rules, tests and security policy. Read the one you are changing before you change it.</p>
+    </div>
+    <ul class="lattice-story-links lattice-story-links--two" aria-label="Ways to get involved">
+      {contribute.map((item) => (
+        <li>
+          <a href={item.href} class="lattice-story-link">
+            <span class="lattice-story-link__title">{item.title}</span>
+            <span class="lattice-story-link__body">{item.body}</span>
+            <span aria-hidden="true" class="lattice-story-link__arrow">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 </BaseLayout>

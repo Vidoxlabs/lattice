@@ -6,7 +6,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ClaimMaturityBadge from '../components/videsign/claim-maturity-badge.astro';
 import { buttonClasses } from '../lib/ui-classes.mjs';
-import '../styles/home.css';
+import '../styles/story.css';
 import { getCatalog, sourceUrl } from '../lib/repository-data.mjs';
 const { repositories } = await getCatalog();
 const product = repositories.find((repository) => repository.name === 'vivarium');
@@ -56,101 +56,101 @@ const levels = [
 ];
 ---
 <BaseLayout title="Vivarium: agents that work with you and for you | Vidoxlabs" description="Vivarium is an open, local-first personal agent platform. Set up assistants that remember what you allow, use the models you already have, and act only as far as you choose.">
-  <section aria-labelledby="home-title" class="lattice-home-hero">
-    <div class="lattice-home-hero__copy">
-      <p class="lattice-home-kicker"><span>Vivarium</span><span aria-hidden="true">·</span><span>open source</span><span aria-hidden="true">·</span><span>early</span></p>
-      <h1 id="home-title" class="lattice-home-display">Agents that work with you and for you.</h1>
-      <p class="lattice-home-lede">
+  <section aria-labelledby="home-title" class="lattice-story-hero">
+    <div class="lattice-story-hero__copy">
+      <p class="lattice-story-kicker"><span>Vivarium</span><span aria-hidden="true">·</span><span>open source</span><span aria-hidden="true">·</span><span>early</span></p>
+      <h1 id="home-title" class="lattice-story-display">Agents that work with you and for you.</h1>
+      <p class="lattice-story-lede">
         Vivarium is an open, local-first platform for personal AI assistants. You set up a few, each with its own character and job. They remember what you let them keep, use the models and accounts you already have, and do only as much on their own as you choose.
       </p>
       <div class="flex flex-wrap items-center gap-gap-comfortable-default">
         <a href="#how-it-works" class={buttonClasses.cta}><span>See how it works</span><span aria-hidden="true">↓</span></a>
         <a href="https://github.com/Vidoxlabs/vivarium" class={buttonClasses.secondary}><span>View the source</span><span aria-hidden="true">→</span></a>
       </div>
-      <p class="lattice-home-note">
+      <p class="lattice-story-note">
         Vivarium is early and built in the open. Today it runs from source on your own computer.{' '}
         <a href={operabilityHref}>See exactly what works today</a>.
       </p>
     </div>
 
-    <figure class="lattice-home-scene" aria-labelledby="home-scene-caption">
-      <div class="lattice-home-scene__window">
-        <div class="lattice-home-scene__bar">
-          <span class="lattice-home-scene__agent"><span aria-hidden="true" class="lattice-home-dot lattice-home-dot--brand"></span>Guide</span>
-          <span class="lattice-home-scene__level">Level 2 · Work alongside</span>
+    <figure class="lattice-story-scene" aria-labelledby="home-scene-caption">
+      <div class="lattice-story-scene__window">
+        <div class="lattice-story-scene__bar">
+          <span class="lattice-story-scene__agent"><span aria-hidden="true" class="lattice-story-dot lattice-story-dot--brand"></span>Guide</span>
+          <span class="lattice-story-scene__level">Level 2 · Work alongside</span>
         </div>
-        <div class="lattice-home-scene__body">
-          <p class="lattice-home-bubble lattice-home-bubble--you">Draft the Friday status email from this week's notes.</p>
-          <p class="lattice-home-bubble">Done. The draft is in your notes folder. Sending it leaves this computer, so I need your go-ahead.</p>
-          <div class="lattice-home-approval">
-            <p class="lattice-home-approval__action">Send “Friday status” to the team list</p>
-            <p class="lattice-home-approval__why">Asked because external actions ask first at level 2. <span class="lattice-home-approval__link">Change</span></p>
-            <div class="lattice-home-approval__choices" aria-hidden="true">
-              <span class="lattice-home-chip lattice-home-chip--primary">Allow once</span>
-              <span class="lattice-home-chip">Always allow</span>
-              <span class="lattice-home-chip">Refuse</span>
+        <div class="lattice-story-scene__body">
+          <p class="lattice-story-bubble lattice-story-bubble--you">Draft the Friday status email from this week's notes.</p>
+          <p class="lattice-story-bubble">Done. The draft is in your notes folder. Sending it leaves this computer, so I need your go-ahead.</p>
+          <div class="lattice-story-approval">
+            <p class="lattice-story-approval__action">Send “Friday status” to the team list</p>
+            <p class="lattice-story-approval__why">Asked because external actions ask first at level 2. <span class="lattice-story-approval__link">Change</span></p>
+            <div class="lattice-story-approval__choices" aria-hidden="true">
+              <span class="lattice-story-chip lattice-story-chip--primary">Allow once</span>
+              <span class="lattice-story-chip">Always allow</span>
+              <span class="lattice-story-chip">Refuse</span>
             </div>
           </div>
         </div>
       </div>
-      <figcaption id="home-scene-caption" class="lattice-home-caption">
+      <figcaption id="home-scene-caption" class="lattice-story-caption">
         Illustration of the specified design: an assistant stops and asks before anything leaves your computer, and names the setting that made it ask.
       </figcaption>
     </figure>
   </section>
 
   <section aria-labelledby="promises-title" class="flex flex-col gap-rhythm-8-base">
-    <div class="lattice-home-section-head">
-      <h2 id="promises-title" class="lattice-home-heading">A personal assistant, not another chatbot.</h2>
-      <p class="lattice-home-lede">The value is an assistant that knows you and how you work, and that you stay in charge of.</p>
+    <div class="lattice-story-section-head">
+      <h2 id="promises-title" class="lattice-story-heading">A personal assistant, not another chatbot.</h2>
+      <p class="lattice-story-lede">The value is an assistant that knows you and how you work, and that you stay in charge of.</p>
     </div>
-    <ol class="lattice-home-promises">
+    <ol class="lattice-story-promises">
       {promises.map((promise, index) => (
-        <li class="lattice-home-promise">
-          <span aria-hidden="true" class="lattice-home-promise__number">{String(index + 1).padStart(2, '0')}</span>
-          <h3 class="lattice-home-promise__title">{promise.title}</h3>
-          <p class="lattice-home-promise__body">{promise.body}</p>
+        <li class="lattice-story-promise">
+          <span aria-hidden="true" class="lattice-story-promise__number">{String(index + 1).padStart(2, '0')}</span>
+          <h3 class="lattice-story-promise__title">{promise.title}</h3>
+          <p class="lattice-story-promise__body">{promise.body}</p>
         </li>
       ))}
     </ol>
-    <p class="lattice-home-footnote"><ClaimMaturityBadge label="specified" /><span>This is the product direction. <a href={briefHref}>Read the design brief</a> for what is specified and what is still planned.</span></p>
+    <p class="lattice-story-footnote"><ClaimMaturityBadge label="specified" /><span>This is the product direction. <a href={briefHref}>Read the design brief</a> for what is specified and what is still planned.</span></p>
   </section>
 
-  <section id="how-it-works" aria-labelledby="ladder-title" class="lattice-home-band">
-    <div class="lattice-home-section-head">
-      <h2 id="ladder-title" class="lattice-home-heading">You choose how much it does on its own.</h2>
-      <p class="lattice-home-lede">There is no default. During setup you pick one of five levels, for every assistant or one at a time, and you can change it whenever you like.</p>
+  <section id="how-it-works" aria-labelledby="ladder-title" class="lattice-story-band">
+    <div class="lattice-story-section-head">
+      <h2 id="ladder-title" class="lattice-story-heading">You choose how much it does on its own.</h2>
+      <p class="lattice-story-lede">There is no default. During setup you pick one of five levels, for every assistant or one at a time, and you can change it whenever you like.</p>
     </div>
-    <ol class="lattice-home-ladder" aria-label="The five autonomy levels">
+    <ol class="lattice-story-ladder" aria-label="The five autonomy levels">
       {levels.map((step) => (
-        <li class="lattice-home-step" data-level={step.level}>
-          <span aria-hidden="true" class="lattice-home-step__bar"></span>
-          <span class="lattice-home-step__level">Level {step.level}</span>
-          <h3 class="lattice-home-step__name">{step.name}</h3>
-          <p class="lattice-home-step__body">{step.body}</p>
+        <li class="lattice-story-step" data-level={step.level}>
+          <span aria-hidden="true" class="lattice-story-step__bar"></span>
+          <span class="lattice-story-step__level">Level {step.level}</span>
+          <h3 class="lattice-story-step__name">{step.name}</h3>
+          <p class="lattice-story-step__body">{step.body}</p>
         </li>
       ))}
     </ol>
-    <p class="lattice-home-rule">
+    <p class="lattice-story-rule">
       At every level, signing in or sharing a secret asks you first. Sending, posting, deleting and spending ask you first through level 4; at level 5 they run only under a rule or budget you wrote yourself.
     </p>
-    <p class="lattice-home-footnote"><ClaimMaturityBadge label="implemented" /><span>The level choice and its checks run today in the terminal setup. <a href={operabilityHref}>See the evidence</a>.</span></p>
+    <p class="lattice-story-footnote"><ClaimMaturityBadge label="implemented" /><span>The level choice and its checks run today in the terminal setup. <a href={operabilityHref}>See the evidence</a>.</span></p>
   </section>
 
   <section aria-labelledby="parts-title" class="flex flex-col gap-rhythm-8-base">
-    <div class="lattice-home-section-head">
-      <h2 id="parts-title" class="lattice-home-heading">Seven open parts, one product.</h2>
-      <p class="lattice-home-lede">Vivarium is built from seven public projects, each answering one question. You only ever open the app; the rest works behind it.</p>
+    <div class="lattice-story-section-head">
+      <h2 id="parts-title" class="lattice-story-heading">Seven open parts, one product.</h2>
+      <p class="lattice-story-lede">Vivarium is built from seven public projects, each answering one question. You only ever open the app; the rest works behind it.</p>
     </div>
-    <ul class="lattice-home-parts">
+    <ul class="lattice-story-parts">
       {systems.map((system) => {
         const frame = framing[system.name];
         return (
           <li>
-            <a href={`/repositories/${system.name}`} class="lattice-home-part">
-              <span class="lattice-home-part__meta"><span class="lattice-home-part__label">{frame?.part ?? system.layer ?? 'System'}</span><span class="lattice-home-part__name">{system.name}</span></span>
-              <span class="lattice-home-part__question">{frame?.question ?? system.role ?? 'Documentation has not synced yet.'}</span>
-              <span class="lattice-home-part__role">{system.role ?? system.summary ?? 'Role not synced yet.'}</span>
+            <a href={`/repositories/${system.name}`} class="lattice-story-part">
+              <span class="lattice-story-part__meta"><span class="lattice-story-part__label">{frame?.part ?? system.layer ?? 'System'}</span><span class="lattice-story-part__name">{system.name}</span></span>
+              <span class="lattice-story-part__question">{frame?.question ?? system.role ?? 'Documentation has not synced yet.'}</span>
+              <span class="lattice-story-part__role">{system.role ?? system.summary ?? 'Role not synced yet.'}</span>
             </a>
           </li>
         );
@@ -159,14 +159,14 @@ const levels = [
     <p><a href="/vivarium" class={buttonClasses.secondary}><span>See how the parts fit together</span><span aria-hidden="true">→</span></a></p>
   </section>
 
-  <section aria-labelledby="open-title" class="lattice-home-closing">
-    <h2 id="open-title" class="lattice-home-heading">Built in the open, MIT licensed.</h2>
-    <p class="lattice-home-lede">Every line of Vivarium is public on GitHub. Read the code, follow the work as it lands, or ask this site anything about it. Answers cite the documentation they came from.</p>
+  <section aria-labelledby="open-title" class="lattice-story-closing">
+    <h2 id="open-title" class="lattice-story-heading">Built in the open, MIT licensed.</h2>
+    <p class="lattice-story-lede">Every line of Vivarium is public on GitHub. Read the code, follow the work as it lands, or ask this site anything about it. Answers cite the documentation they came from.</p>
     <div class="flex flex-wrap items-center gap-gap-comfortable-default">
       <a href="/chat" class={buttonClasses.primary}><span>Ask a question</span><span aria-hidden="true">→</span></a>
       <a href="/docs" class={buttonClasses.secondary}><span>Read the docs</span><span aria-hidden="true">→</span></a>
       <a href="/repositories" class={buttonClasses.secondary}><span>Browse the projects</span><span aria-hidden="true">→</span></a>
     </div>
-    <p class="lattice-home-footnote"><a href={sourceUrl('vivarium', productSha)}>Read the pinned product source</a></p>
+    <p class="lattice-story-footnote"><a href={sourceUrl('vivarium', productSha)}>Read the pinned product source</a></p>
   </section>
 </BaseLayout>

@@ -8,7 +8,7 @@ test('the smoke page presents Vivarium as the product', async ({ page }) => {
   // The page explains the product before it shows any build data: the five
   // autonomy levels and the seven parts are both on it.
   await expect(page.getByRole('list', { name: 'The five autonomy levels' }).getByRole('listitem')).toHaveCount(5);
-  await expect(page.locator('.lattice-home-part')).toHaveCount(7);
+  await expect(page.locator('.lattice-story-part')).toHaveCount(7);
   await expect(page.locator('[data-videsign="layout-public-site"]')).toBeVisible();
 });
 
