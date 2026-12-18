@@ -281,10 +281,6 @@
   .lattice-chat-send-label {
     display: none;
   }
-
-  [data-videsign='site-footer'] {
-    padding-block-end: calc(var(--vi-space-rhythm-20-base) + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 html[data-motion='paused'] .lattice-chat-reply,
