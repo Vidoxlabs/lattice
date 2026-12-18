@@ -5,11 +5,15 @@ import { test, expect } from '@playwright/test';
 // baseline would break on every sync. Both themes are exercised by
 // resolving the same token classes under each theme.
 
-test('the home page renders the family stack and the pipeline stepper from live data', async ({ page }) => {
-  await page.goto('/');
+test('the Vivarium page renders the family stack from live data', async ({ page }) => {
+  await page.goto('/vivarium');
   await expect(page.locator('[data-videsign="family-stack-diagram"]')).toBeVisible();
   const stackNodes = page.locator('[data-vi-family-stack] [data-stack-repo]');
   expect(await stackNodes.count()).toBe(11);
+});
+
+test('the About page renders the pipeline stepper from live data', async ({ page }) => {
+  await page.goto('/about');
   const stepper = page.locator('[data-videsign="multi-step-stepper"]');
   await expect(stepper).toBeVisible();
   expect(await stepper.locator('[data-pipeline-stage]').count()).toBeGreaterThanOrEqual(5);
@@ -19,7 +23,7 @@ test('the home page renders the family stack and the pipeline stepper from live 
 });
 
 test('the family stack ledger updates politely on focus', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/vivarium');
   const ledger = page.locator('[data-family-stack-ledger]');
   await page.locator('[data-stack-repo="seed"]').focus();
   await expect(ledger).toContainText('seed:');

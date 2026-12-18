@@ -2,7 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroBillboard from '../components/videsign/hero-billboard.astro';
 import ActionList from '../components/videsign/action-list.astro';
+import PipelineFlow from '../components/diagrams/pipeline-flow.astro';
 import { ledeClasses, monoLabelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
+import { getCatalog } from '../lib/repository-data.mjs';
+// How this site stays current: the same generated pipeline the build ran,
+// with the documentation freshness it recorded.
+const { repositories, manifest, status, sources, snapshot } = await getCatalog();
+const systems = repositories.filter((repository) => repository.kind === 'system');
+const fresh = systems.filter((repository) => repository.status.docsFreshness.fresh === true).length;
 const evidence = [
   { title: 'Vivarium product umbrella', body: 'The product definition, the seven system pins and the launch decisions.', href: 'https://github.com/Vidoxlabs/vivarium', label: 'Product source' },
   { title: 'Documentation hub', body: 'The self-updating hub every page on this site is rendered from.', href: 'https://github.com/Vidoxlabs/docs', label: 'Docs source' },
@@ -38,6 +45,8 @@ const evidence = [
     </div>
     <ActionList items={evidence} label="Public records for this site" />
   </section>
+
+  <PipelineFlow pipeline={{ manifest, status, sources, snapshot }} freshness={{ freshCount: fresh, systemCount: systems.length }} />
 
   <section aria-labelledby="contribute-title" class="flex flex-col gap-rhythm-5-base border-t border-border-separator-primary-base pt-rhythm-8-base">
     <div class="flex flex-col gap-gap-dense-default">

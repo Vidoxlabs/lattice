@@ -5,6 +5,7 @@ import HeroBillboard from '../components/videsign/hero-billboard.astro';
 import ClaimMaturityBadge from '../components/videsign/claim-maturity-badge.astro';
 import ActionList from '../components/videsign/action-list.astro';
 import SystemMap from '../components/diagrams/system-map.astro';
+import FamilyStackDiagram from '../components/videsign/family-stack-diagram.astro';
 import { monoLabelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
 import { dateLabel } from '../lib/dates.mjs';
 import { getCatalog } from '../lib/repository-data.mjs';
@@ -59,6 +60,20 @@ const direction = [
       Seven public repositories, each with one job, pinned here by commit. Nothing on this page claims a capability is shipped unless its own repository says so.
     </p>
   </HeroBillboard>
+
+  <section aria-labelledby="stack-title" class="flex flex-col gap-rhythm-4-base">
+    <div class="flex flex-wrap items-center justify-between gap-gap-compact-default">
+      <div class="flex flex-col gap-gap-dense-default">
+        <p class={monoLabelClasses}>Architecture</p>
+        <h2 id="stack-title" class={sectionHeadingClasses}>How the stack fits together</h2>
+      </div>
+      <ClaimMaturityBadge label={pinsPending ? 'planned' : 'observed'} />
+    </div>
+    <p class="max-w-prose font-typography-family-sans-base text-typography-size-md-base leading-typography-leading-normal-base text-pretty text-text-content-secondary-base">
+      bloom is the app a person opens and seed is the floor every part stands on. The four parts in between never import each other; they agree on contracts. Every node below links to its own repository page.
+    </p>
+    <FamilyStackDiagram repositories={repositories} />
+  </section>
 
   <section aria-labelledby="systems-title" class="flex flex-col gap-rhythm-5-base">
     <div class="flex flex-wrap items-end justify-between gap-gap-compact-default">
