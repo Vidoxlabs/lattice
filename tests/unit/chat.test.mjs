@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CHAT_LIMITS, originAllowed, validateChatBody } from '../../src/lib/agent/guards.mjs';
-import { packetFromHits, searchDocs } from '../../src/lib/agent/retrieval.mjs';
+import { packetFromHits, searchDocs, searchQuestion, significantTerms } from '../../src/lib/agent/retrieval.mjs';
 import { chatTools, executeTool } from '../../src/lib/agent/tools.mjs';
 import { DEFAULT_ASSISTANT_NAME, mockProvider, selectProvider } from '../../src/lib/agent/providers.mjs';
 import { runChatTurn } from '../../src/lib/agent/run.mjs';
@@ -32,6 +32,19 @@ test('empty retrieval builds an empty packet, and the mock provider says so', as
   assert.equal(packet.items.length, 0);
   assert.equal(citations.length, 0);
   const generation = await mockProvider.generate({ packet, citations: [], inputChars: 10 });
+  assert.equal(generation.ok, true);
+  assert.match(generation.generation.text, /could not find that in the verified documentation corpus/);
+});
+
+test('a single common word, or one weak overlap among unknown terms, counts as no retrieval', async () => {
+  assert.deepEqual(significantTerms('Tell me about this topic'), []);
+  assert.equal((await searchQuestion('topic')).count, 0, 'a common word alone retrieves nothing');
+  assert.deepEqual(significantTerms('zqxjkwv nonexistent topic'), ['zqxjkwv', 'nonexistent']);
+  assert.equal((await searchQuestion('zqxjkwv nonexistent topic')).count, 0, 'unknown terms beside a common word retrieve nothing');
+
+  const turn = await runChatTurn('zqxjkwv nonexistent topic', {});
+  assert.equal(turn.citations.length, 0);
+  const generation = await turn.answer();
   assert.equal(generation.ok, true);
   assert.match(generation.generation.text, /could not find that in the verified documentation corpus/);
 });
