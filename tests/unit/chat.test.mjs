@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CHAT_LIMITS, originAllowed, validateChatBody } from '../../src/lib/agent/guards.mjs';
-import { packetFromHits, searchDocs } from '../../src/lib/agent/retrieval.mjs';
+import { packetFromHits, searchDocs, searchQuestion } from '../../src/lib/agent/retrieval.mjs';
 import { chatTools, executeTool } from '../../src/lib/agent/tools.mjs';
 import { DEFAULT_ASSISTANT_NAME, mockProvider, selectProvider } from '../../src/lib/agent/providers.mjs';
 import { runChatTurn } from '../../src/lib/agent/run.mjs';
@@ -88,6 +88,25 @@ test('the chat turn plans, calls tools and answers with citations', async () => 
 
   const statusTurn = await runChatTurn('What is the current CI state of the systems?', {});
   assert.ok(statusTurn.toolCalls.some((call) => call.id === 'repos.read'));
+});
+
+test('one real word in an otherwise unknown question does not ground an answer', async () => {
+  // "vivarium" is certainly in the corpus (see the first test), so a search for
+  // it alone finds sources; padded with two words the corpus does not hold, it
+  // matches one term in three and must find nothing.
+  assert.ok((await searchQuestion('vivarium')).count > 0);
+  assert.equal((await searchQuestion('zqxjkwv qxvbnmr vivarium')).count, 0);
+  assert.equal((await searchQuestion('zqxjkwv nonexistent topic')).count, 0);
+
+  const turn = await runChatTurn('zqxjkwv nonexistent topic', {});
+  assert.equal(turn.citations.length, 0);
+  const generation = await turn.answer();
+  assert.match(generation.generation.text, /could not find that/i);
+});
+
+test('a question whose terms the corpus shares still finds sources', async () => {
+  const search = await searchQuestion('How do myosotis memory and consent work?');
+  assert.ok(search.count > 0, 'a real multi-term question keeps its sources');
 });
 
 test('the origin guard allows same-origin and configured origins only', () => {

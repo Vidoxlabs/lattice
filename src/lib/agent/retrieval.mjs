@@ -38,7 +38,11 @@ export async function searchDocs(query) {
 /**
  * Search a natural-language question: capillary's search is literal, so the
  * question fans out into its significant terms, and hits merge by source with
- * summed relevance. The packet and its provenance still come from capillary.
+ * summed relevance. A hit must match at least half of those terms, so one
+ * common word in an otherwise unknown question ("zqxjkwv nonexistent topic")
+ * cannot ground an answer: the chat says it found nothing rather than quoting
+ * a page the question was not about. The packet and its provenance still come
+ * from capillary.
  *
  * @param {string} question
  * @returns {Promise<{ ok: boolean, hits: any[], count: number }>}
@@ -47,17 +51,26 @@ export async function searchQuestion(question) {
   const stop = new Set(['what', 'who', 'why', 'how', 'when', 'where', 'the', 'a', 'an', 'is', 'are', 'was', 'do', 'does', 'did', 'and', 'or', 'of', 'to', 'in', 'for', 'on', 'with', 'its', 'their', 'current', 'state', 'can', 'you', 'your', 'site', 'please']);
   const terms = [...new Set(question.toLowerCase().split(/[^a-z0-9]+/).filter((term) => term.length > 2 && !stop.has(term)))].slice(0, 8);
   if (!terms.length) return { ok: true, hits: [], count: 0 };
+  const required = Math.ceil(terms.length / 2);
   const merged = new Map();
   for (const term of terms) {
     const result = await searchDocs(term);
     if (!result.ok) continue;
     for (const hit of result.hits) {
       const existing = merged.get(hit.sourceId);
-      if (existing) existing.relevance += hit.relevance;
-      else merged.set(hit.sourceId, { ...hit });
+      if (existing) {
+        existing.hit.relevance += hit.relevance;
+        existing.matched += 1;
+      } else {
+        merged.set(hit.sourceId, { hit: { ...hit }, matched: 1 });
+      }
     }
   }
-  const hits = [...merged.values()].sort((a, b) => b.relevance - a.relevance).slice(0, 8);
+  const hits = [...merged.values()]
+    .filter((entry) => entry.matched >= required)
+    .map((entry) => entry.hit)
+    .sort((a, b) => b.relevance - a.relevance)
+    .slice(0, 8);
   return { ok: true, hits, count: hits.length };
 }
 

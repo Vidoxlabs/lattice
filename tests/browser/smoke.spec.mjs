@@ -3,8 +3,12 @@ import { test, expect } from '@playwright/test';
 test('the smoke page presents Vivarium as the product', async ({ page }) => {
   const response = await page.goto('/');
   expect(response?.ok()).toBe(true);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vidoxlabs builds Vivarium');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agents that work with you and for you.');
   await expect(page.getByRole('link', { name: 'Read the pinned product source' })).toBeVisible();
+  // The page explains the product before it shows any build data: the five
+  // autonomy levels and the seven parts are both on it.
+  await expect(page.getByRole('list', { name: 'The five autonomy levels' }).getByRole('listitem')).toHaveCount(5);
+  await expect(page.locator('.lattice-story-part')).toHaveCount(7);
   await expect(page.locator('[data-videsign="layout-public-site"]')).toBeVisible();
 });
 

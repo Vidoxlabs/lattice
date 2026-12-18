@@ -1,109 +1,172 @@
 ---
 // Archetype: public-site-landing.
+// The home page explains the product to someone who has never heard of it.
+// Build evidence, the system stack and the docs pipeline live on the pages
+// that explain them: /repositories, /vivarium and /about.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroBillboard from '../components/videsign/hero-billboard.astro';
-import BentoFeatureGrid from '../components/videsign/bento-feature-grid.astro';
-import StatementProofRow from '../components/videsign/statement-proof-row.astro';
 import ClaimMaturityBadge from '../components/videsign/claim-maturity-badge.astro';
-import FamilyStackDiagram from '../components/videsign/family-stack-diagram.astro';
-import PipelineFlow from '../components/diagrams/pipeline-flow.astro';
-import { monoLabelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
-import { dateLabel } from '../lib/dates.mjs';
+import { buttonClasses } from '../lib/ui-classes.mjs';
+import '../styles/story.css';
 import { getCatalog, sourceUrl } from '../lib/repository-data.mjs';
-const { repositories, manifest, vivarium, pinsPending, status, sources, snapshot } = await getCatalog();
+const { repositories } = await getCatalog();
 const product = repositories.find((repository) => repository.name === 'vivarium');
-const systems = repositories.filter((repository) => repository.kind === 'system');
-const successful = systems.filter((repository) => repository.status.ciConclusion === 'success').length;
-const fresh = systems.filter((repository) => repository.status.docsFreshness.fresh === true).length;
-const title = 'Vidoxlabs builds Vivarium';
-// The product's own commit, never a pinned system's: the link follows the
-// umbrella repository head the status recorded, with the synced head behind it.
 const productSha = product?.repositoryHead ?? product?.head ?? null;
-const facts = [
-  { label: 'System docs current', value: `${fresh} of ${systems.length}` },
-  { label: 'Pinned systems', value: pinsPending ? 'Pending' : String(vivarium.systems?.length ?? systems.length) },
-  { label: 'Checks passing', value: `${successful} of ${systems.length}` },
-  { label: 'Manifest built', value: manifest.generatedAt ? dateLabel(manifest.generatedAt) : 'Snapshot' }
-];
-const evidence = [
-  { label: 'Documentation sync', value: `${fresh}/${systems.length} system docs current`, href: 'https://github.com/Vidoxlabs/docs/blob/main/manifest.json' },
-  { label: 'System pins', value: pinsPending ? 'pins pending' : `${vivarium.systems?.length ?? 0} pinned systems`, href: 'https://github.com/Vidoxlabs/vivarium/blob/main/vivarium.json' },
-  { label: 'CI evidence', value: `${successful}/${systems.length} successful`, href: '/repositories' },
-  { label: 'Last umbrella push', value: dateLabel(status.repositories.vivarium?.lastPushAt, { withTime: true }) || 'Unknown', href: 'https://github.com/Vidoxlabs/vivarium/commits/main' }
-];
-const pipelineInput = { manifest, status, sources, snapshot };
-const provenance = [
+const operabilityHref = '/docs/vivarium/operability';
+const briefHref = '/docs/vivarium/vision/design-brief';
+
+// Plain-language framing for each system, condensed from the "question it
+// answers" column of the Vivarium design brief. The list itself, its order of
+// record and each role come from the synced catalog; a system the catalog
+// gains later still renders, with its recorded role.
+const framing = {
+  bloom: { part: 'The app', question: 'Where do I set up my assistants, talk to them and watch them work?' },
+  myosotis: { part: 'Memory', question: 'What does it remember about me, and who allowed it?' },
+  capillary: { part: 'Context', question: 'What does it need to know right now, and where did that come from?' },
+  drosera: { part: 'Tools', question: 'What can it do, and how does it find the right tool?' },
+  aestivation: { part: 'Review', question: 'Should this step run, and what should it ask me first?' },
+  seed: { part: 'Foundation', question: 'What is a run, a tool, a model provider, a budget?' },
+  trellis: { part: 'Testing', question: 'Does it actually work, and does it keep working?' }
+};
+const order = Object.keys(framing);
+const systems = repositories
+  .filter((repository) => repository.kind === 'system')
+  .sort((a, b) => (order.indexOf(a.name) + 1 || order.length + 1) - (order.indexOf(b.name) + 1 || order.length + 1));
+
+const promises = [
   {
-    title: 'A system changes its own documentation',
-    body: 'Each system writes its own docs and records the commit that produced them.',
-    href: 'https://github.com/Vidoxlabs/docs/blob/main/sources.json',
-    label: 'Read the source list'
+    title: 'It gets to know you, on your terms.',
+    body: 'Each assistant keeps a memory of you and your work, but only what you agree to. It asks before it keeps something, and when you tell it to forget, it forgets.'
   },
   {
-    title: 'The documentation hub syncs and digests',
-    body: 'The hub fetches each source, verifies its digest and publishes a manifest.',
-    href: 'https://github.com/Vidoxlabs/docs/actions/workflows/sync-sources.yml',
-    label: 'Open the sync workflow'
+    title: 'It works with what you already have.',
+    body: 'Your computer, your apps and accounts, and your choice of model: a subscription you already pay for where the provider allows it, your own API key, or a model running on your own machine.'
   },
   {
-    title: 'This site verifies, then renders',
-    body: 'lattice verifies the manifest again at build time. Missing evidence stays blank rather than guessed.',
-    href: 'https://github.com/Vidoxlabs/docs/blob/main/docs/site-integration.md',
-    label: 'Read the integration contract'
+    title: 'You decide how far it goes.',
+    body: 'How much an assistant does on its own is a setting you pick, not a surprise. Nothing is preselected, and you can change it at any time.'
   }
 ];
+
+const levels = [
+  { level: 1, name: 'Ask me first', body: 'Proposes every step. You approve or run each one.' },
+  { level: 2, name: 'Work alongside', body: 'Plans with you, does reversible steps, hands anything else back.' },
+  { level: 3, name: 'Check in', body: 'Leads the work and asks only when a fact or preference is missing.' },
+  { level: 4, name: 'Handle it', body: 'Acts on its own, except blockers, credentials, spending and anything consequential.' },
+  { level: 5, name: 'Run in the background', body: 'Works within budgets and rules you wrote. You read the journal and can stop it any time.' }
+];
 ---
-<BaseLayout title={title} description="Vivarium, the seven public systems behind it, and the build evidence for every number on this page.">
-  <HeroBillboard
-    title={title}
-    eyebrow="Vivarium, the public product"
-    lede="Seven public systems make one local-first agent platform. Every number on this page links to the public record that produced it."
-    facts={facts}
-    factsHref="/repositories"
-    factsLabel="Inspect the repository status"
-  >
-    <p class="max-w-prose border-t border-border-separator-primary-base pt-rhythm-4-base font-typography-family-sans-base text-typography-size-sm-base leading-typography-leading-normal-base text-text-content-secondary-base">
-      Status is {sources.status === 'site' ? 'gathered by this site at build time' : sources.status === 'docs' ? 'published by the documentation hub' : 'read from a labelled committed snapshot'}, then refreshed in the browser every five minutes.
-    </p>
-  </HeroBillboard>
-
-  <StatementProofRow items={evidence} />
-
-  <BentoFeatureGrid items={systems} />
-
-  <section aria-labelledby="stack-title" class="flex flex-col gap-rhythm-4-base">
-    <div class="flex flex-wrap items-center justify-between gap-gap-compact-default">
-      <div class="flex flex-col gap-gap-dense-default">
-        <p class={monoLabelClasses}>Architecture</p>
-        <h2 id="stack-title" class={sectionHeadingClasses}>How the stack fits together</h2>
+<BaseLayout title="Vivarium: agents that work with you and for you | Vidoxlabs" description="Vivarium is an open, local-first personal agent platform. Set up assistants that remember what you allow, use the models you already have, and act only as far as you choose.">
+  <section aria-labelledby="home-title" class="lattice-story-hero">
+    <div class="lattice-story-hero__copy">
+      <p class="lattice-story-kicker"><span>Vivarium</span><span aria-hidden="true">·</span><span>open source</span><span aria-hidden="true">·</span><span>early</span></p>
+      <h1 id="home-title" class="lattice-story-display">Agents that work with you and for you.</h1>
+      <p class="lattice-story-lede">
+        Vivarium is an open, local-first platform for personal AI assistants. You set up a few, each with its own character and job. They remember what you let them keep, use the models and accounts you already have, and do only as much on their own as you choose.
+      </p>
+      <div class="flex flex-wrap items-center gap-gap-comfortable-default">
+        <a href="#how-it-works" class={buttonClasses.cta}><span>See how it works</span><span aria-hidden="true">↓</span></a>
+        <a href="https://github.com/Vidoxlabs/vivarium" class={buttonClasses.secondary}><span>View the source</span><span aria-hidden="true">→</span></a>
       </div>
-      <ClaimMaturityBadge label={pinsPending ? 'planned' : 'observed'} />
+      <p class="lattice-story-note">
+        Vivarium is early and built in the open. Today it runs from source on your own computer.{' '}
+        <a href={operabilityHref}>See exactly what works today</a>.
+      </p>
     </div>
-    <p class="max-w-prose font-typography-family-sans-base text-typography-size-md-base leading-typography-leading-normal-base text-pretty text-text-content-secondary-base">
-      bloom is the interface layer and seed is the floor. The four peers never import each other; they agree on contracts. Every node below links to its own repository page.
-    </p>
-    <FamilyStackDiagram repositories={repositories} />
+
+    <figure class="lattice-story-scene" aria-labelledby="home-scene-caption">
+      <div class="lattice-story-scene__window">
+        <div class="lattice-story-scene__bar">
+          <span class="lattice-story-scene__agent"><span aria-hidden="true" class="lattice-story-dot lattice-story-dot--brand"></span>Guide</span>
+          <span class="lattice-story-scene__level">Level 2 · Work alongside</span>
+        </div>
+        <div class="lattice-story-scene__body">
+          <p class="lattice-story-bubble lattice-story-bubble--you">Draft the Friday status email from this week's notes.</p>
+          <p class="lattice-story-bubble">Done. The draft is in your notes folder. Sending it leaves this computer, so I need your go-ahead.</p>
+          <div class="lattice-story-approval">
+            <p class="lattice-story-approval__action">Send “Friday status” to the team list</p>
+            <p class="lattice-story-approval__why">Asked because external actions ask first at level 2. <span class="lattice-story-approval__link">Change</span></p>
+            <div class="lattice-story-approval__choices" aria-hidden="true">
+              <span class="lattice-story-chip lattice-story-chip--primary">Allow once</span>
+              <span class="lattice-story-chip">Always allow</span>
+              <span class="lattice-story-chip">Refuse</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption id="home-scene-caption" class="lattice-story-caption">
+        Illustration of the specified design: an assistant stops and asks before anything leaves your computer, and names the setting that made it ask.
+      </figcaption>
+    </figure>
   </section>
 
-  <PipelineFlow pipeline={pipelineInput} freshness={{ freshCount: fresh, systemCount: systems.length }} />
-
-  <section aria-labelledby="provenance-title" class="flex flex-col gap-rhythm-5-base">
-    <div class="flex flex-col gap-gap-dense-default">
-      <p class={monoLabelClasses}>Evidence chain</p>
-      <h2 id="provenance-title" class={sectionHeadingClasses}>Where the numbers come from</h2>
+  <section aria-labelledby="promises-title" class="flex flex-col gap-rhythm-8-base">
+    <div class="lattice-story-section-head">
+      <h2 id="promises-title" class="lattice-story-heading">A personal assistant, not another chatbot.</h2>
+      <p class="lattice-story-lede">The value is an assistant that knows you and how you work, and that you stay in charge of.</p>
     </div>
-    <ol class="grid list-none grid-cols-1 gap-rhythm-4-base md:grid-cols-3">
-      {provenance.map((step) => (
-        <li class="flex flex-col gap-gap-compact-default rounded-layout-radius-standard-base border border-border-separator-primary-base bg-surface-background-secondary-base p-layout-padding-large-base">
-          <h3 class="font-typography-family-sans-base text-typography-size-lg-base font-typography-weight-semibold-base leading-typography-leading-tight-base text-balance text-text-content-primary-base">{step.title}</h3>
-          <p class="font-typography-family-sans-base text-typography-size-sm-base leading-typography-leading-normal-base text-pretty text-text-content-secondary-base">{step.body}</p>
-          <a href={step.href} class="mt-auto inline-flex min-h-action-min-default items-center justify-between gap-gap-compact-default border-t border-border-separator-primary-base pt-rhythm-2-base font-typography-family-mono-base text-typography-size-xs-base text-text-content-secondary-base transition-colors duration-transition-duration-fast-base ease-transition-easing-standard-base hover:text-text-content-primary-base"><span>{step.label}</span><span aria-hidden="true">→</span></a>
+    <ol class="lattice-story-promises">
+      {promises.map((promise, index) => (
+        <li class="lattice-story-promise">
+          <span aria-hidden="true" class="lattice-story-promise__number">{String(index + 1).padStart(2, '0')}</span>
+          <h3 class="lattice-story-promise__title">{promise.title}</h3>
+          <p class="lattice-story-promise__body">{promise.body}</p>
         </li>
       ))}
     </ol>
-    <p class="flex flex-wrap items-center gap-gap-comfortable-default border-t border-border-separator-primary-base pt-rhythm-4-base">
-      <a href={sourceUrl('vivarium', productSha)} class="inline-flex min-h-action-min-default items-center gap-gap-compact-default font-typography-family-sans-base text-typography-size-sm-base text-text-content-primary-base underline">Read the pinned product source<span aria-hidden="true">→</span></a>
-      <span class={monoLabelClasses}>{product?.summary ?? 'Product summary pending the next sync.'}</span>
+    <p class="lattice-story-footnote"><ClaimMaturityBadge label="specified" /><span>This is the product direction. <a href={briefHref}>Read the design brief</a> for what is specified and what is still planned.</span></p>
+  </section>
+
+  <section id="how-it-works" aria-labelledby="ladder-title" class="lattice-story-band">
+    <div class="lattice-story-section-head">
+      <h2 id="ladder-title" class="lattice-story-heading">You choose how much it does on its own.</h2>
+      <p class="lattice-story-lede">There is no default. During setup you pick one of five levels, for every assistant or one at a time, and you can change it whenever you like.</p>
+    </div>
+    <ol class="lattice-story-ladder" aria-label="The five autonomy levels">
+      {levels.map((step) => (
+        <li class="lattice-story-step" data-level={step.level}>
+          <span aria-hidden="true" class="lattice-story-step__bar"></span>
+          <span class="lattice-story-step__level">Level {step.level}</span>
+          <h3 class="lattice-story-step__name">{step.name}</h3>
+          <p class="lattice-story-step__body">{step.body}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="lattice-story-rule">
+      At every level, signing in or sharing a secret asks you first. Sending, posting, deleting and spending ask you first through level 4; at level 5 they run only under a rule or budget you wrote yourself.
     </p>
+    <p class="lattice-story-footnote"><ClaimMaturityBadge label="implemented" /><span>The level choice and its checks run today in the terminal setup. <a href={operabilityHref}>See the evidence</a>.</span></p>
+  </section>
+
+  <section aria-labelledby="parts-title" class="flex flex-col gap-rhythm-8-base">
+    <div class="lattice-story-section-head">
+      <h2 id="parts-title" class="lattice-story-heading">Seven open parts, one product.</h2>
+      <p class="lattice-story-lede">Vivarium is built from seven public projects, each answering one question. You only ever open the app; the rest works behind it.</p>
+    </div>
+    <ul class="lattice-story-parts">
+      {systems.map((system) => {
+        const frame = framing[system.name];
+        return (
+          <li>
+            <a href={`/repositories/${system.name}`} class="lattice-story-part">
+              <span class="lattice-story-part__meta"><span class="lattice-story-part__label">{frame?.part ?? system.layer ?? 'System'}</span><span class="lattice-story-part__name">{system.name}</span></span>
+              <span class="lattice-story-part__question">{frame?.question ?? system.role ?? 'Documentation has not synced yet.'}</span>
+              <span class="lattice-story-part__role">{system.role ?? system.summary ?? 'Role not synced yet.'}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p><a href="/vivarium" class={buttonClasses.secondary}><span>See how the parts fit together</span><span aria-hidden="true">→</span></a></p>
+  </section>
+
+  <section aria-labelledby="open-title" class="lattice-story-closing">
+    <h2 id="open-title" class="lattice-story-heading">Built in the open, MIT licensed.</h2>
+    <p class="lattice-story-lede">Every line of Vivarium is public on GitHub. Read the code, follow the work as it lands, or ask this site anything about it. Answers cite the documentation they came from.</p>
+    <div class="flex flex-wrap items-center gap-gap-comfortable-default">
+      <a href="/chat" class={buttonClasses.primary}><span>Ask a question</span><span aria-hidden="true">→</span></a>
+      <a href="/docs" class={buttonClasses.secondary}><span>Read the docs</span><span aria-hidden="true">→</span></a>
+      <a href="/repositories" class={buttonClasses.secondary}><span>Browse the projects</span><span aria-hidden="true">→</span></a>
+    </div>
+    <p class="lattice-story-footnote"><a href={sourceUrl('vivarium', productSha)}>Read the pinned product source</a></p>
   </section>
 </BaseLayout>
