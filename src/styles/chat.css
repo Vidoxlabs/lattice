@@ -1,79 +1,10 @@
-/* Chat: a fixed launcher and one non-modal dialog, glass shell over solid
+/* Chat: one non-modal dialog opened from the header, glass shell over solid
    message cards. Every measurement comes from a token. */
 
-.lattice-chat-launcher {
-  position: fixed;
-  inset-block-end: calc(var(--vi-space-rhythm-4-base) + env(safe-area-inset-bottom, 0px));
-  inset-inline-end: calc(var(--vi-space-rhythm-4-base) + env(safe-area-inset-right, 0px));
-  z-index: 30;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--vi-space-gap-compact-default);
-  min-block-size: var(--vi-size-action-min-default);
-  padding-block: var(--vi-space-rhythm-2-base);
-  padding-inline: var(--vi-space-rhythm-4-base) var(--vi-space-rhythm-6-base);
-  overflow: hidden;
-  border: 1px solid var(--vi-colors-surface-accent-brand-base);
-  border-radius: var(--vi-spacing-layout-radius-full-base);
-  background: var(--vi-colors-surface-background-secondary-base);
-  color: var(--vi-colors-text-content-primary-base);
-  font-family: var(--vi-typography-typography-family-sans-base);
-  font-size: var(--vi-typography-typography-size-sm-base);
-  font-weight: var(--vi-typography-typography-weight-medium-base);
-}
-
-.lattice-chat-launcher:hover {
-  background: var(--vi-colors-surface-background-tertiary-base);
-}
-
-.lattice-chat-launcher-mark {
-  inline-size: var(--vi-size-indicator-brand-base);
-  block-size: var(--vi-size-indicator-brand-base);
-  flex-shrink: 0;
-}
-
-.lattice-chat-launcher-label {
-  white-space: nowrap;
-}
-
-/* The five-bar rule as a decoration along the launcher's foot. */
-.lattice-chat-fivebar {
-  position: absolute;
-  inset-inline: var(--vi-space-rhythm-4-base);
-  inset-block-end: var(--vi-space-rhythm-1-base);
-  display: flex;
-  gap: var(--vi-space-rhythm-1-base);
-  block-size: var(--vi-size-indicator-fivebar-base);
-}
-
-.lattice-chat-fivebar > span {
-  flex: 1;
-  border-radius: var(--vi-spacing-layout-radius-full-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(1) {
-  background: var(--vi-colors-persona-accent-brand-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(2) {
-  background: var(--vi-colors-persona-accent-family-a-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(3) {
-  background: var(--vi-colors-persona-accent-family-b-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(4) {
-  background: var(--vi-colors-persona-accent-family-c-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(5) {
-  background: var(--vi-colors-persona-accent-family-d-base);
-}
-
+/* The dialog opens just under the sticky header, at its right edge. */
 .lattice-chat-surface {
   position: fixed;
-  inset-block-end: calc(var(--vi-space-rhythm-16-base) + var(--vi-space-rhythm-5-base) + env(safe-area-inset-bottom, 0px));
+  inset-block-start: calc(var(--vi-space-rhythm-20-base) + var(--vi-space-rhythm-2-base));
   inset-inline-end: var(--vi-space-rhythm-4-base);
   z-index: 31;
   inline-size: min(100%, var(--vi-size-layout-width-conversation-base));
@@ -323,20 +254,9 @@
 }
 
 @media (max-width: 40rem) {
-  .lattice-chat-launcher {
-    inline-size: var(--vi-size-action-min-default);
-    block-size: var(--vi-size-action-min-default);
-    padding: 0;
-    justify-content: center;
-  }
-
-  .lattice-chat-launcher-label,
-  .lattice-chat-fivebar {
-    display: none;
-  }
-
   .lattice-chat-surface {
     inset-inline: 0;
+    inset-block-start: auto;
     inset-block-end: 0;
     inline-size: 100%;
     max-block-size: 88dvh;
@@ -360,10 +280,6 @@
 
   .lattice-chat-send-label {
     display: none;
-  }
-
-  [data-videsign='site-footer'] {
-    padding-block-end: calc(var(--vi-space-rhythm-20-base) + env(safe-area-inset-bottom, 0px));
   }
 }
 

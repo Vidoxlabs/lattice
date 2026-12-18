@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroBillboard from '../components/videsign/hero-billboard.astro';
 import ActionList from '../components/videsign/action-list.astro';
-import { ledeClasses, monoLabelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
+import { ledeClasses, labelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
 import { getCatalog } from '../lib/repository-data.mjs';
 const { repositories } = await getCatalog();
 const systems = repositories.filter((repository) => repository.kind === 'system');
@@ -36,7 +36,7 @@ const policyFor = (repository) => ({
 
   <section aria-labelledby="scope-title" class="flex flex-col gap-rhythm-5-base">
     <div class="flex flex-col gap-gap-dense-default">
-      <p class={monoLabelClasses}>Scope</p>
+      <p class={labelClasses}>Scope</p>
       <h2 id="scope-title" class={sectionHeadingClasses}>Every public repository has a reporting route</h2>
       <p class={ledeClasses}>The scope is the public Vidoxlabs repositories. Each link resolves to the repository's own security policy when it carries one, and to the organization's default policy otherwise.</p>
     </div>

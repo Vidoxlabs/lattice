@@ -7,7 +7,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ClaimMaturityBadge from '../components/videsign/claim-maturity-badge.astro';
 import SystemMap from '../components/diagrams/system-map.astro';
 import FamilyStackDiagram from '../components/videsign/family-stack-diagram.astro';
-import { buttonClasses, monoLabelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
+import { buttonClasses, labelClasses, sectionHeadingClasses } from '../lib/ui-classes.mjs';
 import { dateLabel } from '../lib/dates.mjs';
 import { getCatalog } from '../lib/repository-data.mjs';
 import '../styles/story.css';
@@ -132,15 +132,15 @@ const direction = [
   <section aria-labelledby="systems-title" class="lattice-story-evidence">
     <div class="flex flex-wrap items-end justify-between gap-gap-compact-default">
       <div class="flex flex-col gap-gap-dense-default">
-        <p class={monoLabelClasses}>For builders</p>
+        <p class={labelClasses}>For builders</p>
         <h2 id="systems-title" class={sectionHeadingClasses}>Where each part stands today</h2>
       </div>
       <ClaimMaturityBadge label={pinsPending ? 'planned' : 'observed'} />
     </div>
-    <p class={`${monoLabelClasses} tabular-nums`} data-status-source>
+    <p class={`${labelClasses} tabular-nums`} data-status-source>
       {builtAt ? `Build data from ${dateLabel(builtAt, { withTime: true })}` : 'Live data unavailable'}
     </p>
-    <p class={`${monoLabelClasses} tabular-nums`}>
+    <p class={`${labelClasses} tabular-nums`}>
       {layerOf('composer')} interface, {layerOf('peer')} independent peers, {layerOf('floor')} foundation, {layerOf('outside')} alongside
       {drifted > 0 ? `, ${drifted} pin${drifted === 1 ? '' : 's'} drifted from head` : ', every pin matches the head it was read from'}
     </p>
