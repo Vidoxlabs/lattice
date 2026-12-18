@@ -6,9 +6,10 @@
 const controlBase = 'inline-flex min-h-action-min-default items-center justify-center gap-gap-compact-default whitespace-nowrap rounded-layout-radius-control-base font-typography-family-sans-base transition-colors duration-transition-duration-fast-base ease-transition-easing-standard-base';
 
 export const buttonClasses = {
-  // The filled call to action. White on the brand fill measures 4.23:1, so the
-  // label is bold at 1.25rem or larger, which clears the 3:1 large-text floor.
-  cta: `${controlBase} bg-surface-accent-brand-base px-rhythm-6-base py-rhythm-3-base text-typography-size-xl-base font-typography-weight-bold-base leading-typography-leading-none-base text-text-content-on-accent-base hover:bg-surface-accent-brand-hover active:bg-surface-accent-brand-active`,
+  // The filled call to action. It shares the secondary button's size so a pair
+  // of actions reads as one row. White on the deeper brand fill measures about
+  // 7.1:1, which clears the 4.5:1 floor for small text.
+  cta: `${controlBase} border border-surface-accent-brand-hover bg-surface-accent-brand-hover px-rhythm-4-base text-typography-size-sm-base font-typography-weight-medium-base text-text-content-on-accent-base hover:border-surface-accent-brand-active hover:bg-surface-accent-brand-active`,
   primary: `${controlBase} border border-surface-accent-brand-base bg-surface-background-tertiary-base px-rhythm-4-base text-typography-size-sm-base font-typography-weight-medium-base text-text-content-primary-base hover:bg-surface-background-secondary-base`,
   secondary: `${controlBase} border border-border-separator-primary-base bg-surface-background-secondary-base px-rhythm-4-base text-typography-size-sm-base font-typography-weight-medium-base text-text-content-primary-base hover:border-text-content-secondary-base hover:bg-surface-background-tertiary-base`,
   quiet: `${controlBase} border border-border-separator-primary-base bg-surface-background-primary-base px-rhythm-4-base text-typography-size-sm-base font-typography-weight-medium-base text-text-content-primary-base hover:border-text-content-secondary-base`,
@@ -25,7 +26,8 @@ export const bodyClasses = 'max-w-prose font-typography-family-sans-base text-ty
 
 export const ledeClasses = 'max-w-prose font-typography-family-sans-base text-typography-size-lg-base leading-typography-leading-normal-base text-pretty text-text-content-secondary-base';
 
-export const monoLabelClasses = 'font-typography-family-mono-base text-typography-size-xs-base tracking-typography-tracking-wide-base text-text-content-secondary-base';
+// A small section label. Monospace is kept for code, hashes and figures.
+export const labelClasses = 'font-typography-family-sans-base text-typography-size-sm-base font-typography-weight-medium-base text-text-content-secondary-base';
 
 export const cardClasses = 'flex flex-col gap-gap-comfortable-default rounded-layout-radius-standard-base border border-border-separator-primary-base bg-surface-background-secondary-base p-layout-padding-large-base';
 

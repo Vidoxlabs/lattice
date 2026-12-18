@@ -8,21 +8,18 @@
   z-index: 30;
   display: inline-flex;
   align-items: center;
-  gap: var(--vi-space-gap-compact-default);
-  min-block-size: var(--vi-size-action-min-default);
-  padding-block: var(--vi-space-rhythm-2-base);
-  padding-inline: var(--vi-space-rhythm-4-base) var(--vi-space-rhythm-6-base);
-  overflow: hidden;
-  border: 1px solid var(--vi-colors-surface-accent-brand-base);
+  justify-content: center;
+  inline-size: var(--vi-size-action-min-default);
+  block-size: var(--vi-size-action-min-default);
+  padding: 0;
+  border: 1px solid var(--vi-colors-border-separator-primary-base);
   border-radius: var(--vi-spacing-layout-radius-full-base);
   background: var(--vi-colors-surface-background-secondary-base);
   color: var(--vi-colors-text-content-primary-base);
-  font-family: var(--vi-typography-typography-family-sans-base);
-  font-size: var(--vi-typography-typography-size-sm-base);
-  font-weight: var(--vi-typography-typography-weight-medium-base);
 }
 
 .lattice-chat-launcher:hover {
+  border-color: var(--vi-colors-text-content-secondary-base);
   background: var(--vi-colors-surface-background-tertiary-base);
 }
 
@@ -30,45 +27,6 @@
   inline-size: var(--vi-size-indicator-brand-base);
   block-size: var(--vi-size-indicator-brand-base);
   flex-shrink: 0;
-}
-
-.lattice-chat-launcher-label {
-  white-space: nowrap;
-}
-
-/* The five-bar rule as a decoration along the launcher's foot. */
-.lattice-chat-fivebar {
-  position: absolute;
-  inset-inline: var(--vi-space-rhythm-4-base);
-  inset-block-end: var(--vi-space-rhythm-1-base);
-  display: flex;
-  gap: var(--vi-space-rhythm-1-base);
-  block-size: var(--vi-size-indicator-fivebar-base);
-}
-
-.lattice-chat-fivebar > span {
-  flex: 1;
-  border-radius: var(--vi-spacing-layout-radius-full-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(1) {
-  background: var(--vi-colors-persona-accent-brand-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(2) {
-  background: var(--vi-colors-persona-accent-family-a-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(3) {
-  background: var(--vi-colors-persona-accent-family-b-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(4) {
-  background: var(--vi-colors-persona-accent-family-c-base);
-}
-
-.lattice-chat-fivebar > span:nth-child(5) {
-  background: var(--vi-colors-persona-accent-family-d-base);
 }
 
 .lattice-chat-surface {
@@ -323,18 +281,6 @@
 }
 
 @media (max-width: 40rem) {
-  .lattice-chat-launcher {
-    inline-size: var(--vi-size-action-min-default);
-    block-size: var(--vi-size-action-min-default);
-    padding: 0;
-    justify-content: center;
-  }
-
-  .lattice-chat-launcher-label,
-  .lattice-chat-fivebar {
-    display: none;
-  }
-
   .lattice-chat-surface {
     inset-inline: 0;
     inset-block-end: 0;

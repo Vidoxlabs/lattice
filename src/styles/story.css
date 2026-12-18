@@ -32,10 +32,9 @@
   gap: var(--vi-space-rhythm-2-base);
   margin: 0;
   color: var(--vi-colors-text-content-secondary-base);
-  font-family: var(--vi-typography-typography-family-mono-base);
-  font-size: var(--vi-typography-typography-size-xs-base);
-  letter-spacing: var(--vi-typography-typography-tracking-wide-base);
-  text-transform: uppercase;
+  font-family: var(--vi-typography-typography-family-sans-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+  font-weight: var(--vi-typography-typography-weight-medium-base);
 }
 
 .lattice-story-kicker span:first-child {

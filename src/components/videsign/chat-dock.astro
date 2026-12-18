@@ -8,10 +8,6 @@ const starters = ['What is Vivarium?', 'How do bloom and seed fit together?', 'W
 {surface === 'dock' && (
   <button type="button" class="lattice-chat-launcher" data-chat-launcher aria-expanded="false" aria-controls="chat-dock" aria-label="Ask the site">
     <img src="/brand/brand_mark_header_v008.svg" alt="" class="lattice-chat-launcher-mark" width="28" height="28" />
-    <span class="lattice-chat-launcher-label">Ask the site</span>
-    <span class="lattice-chat-fivebar" aria-hidden="true">
-      <span></span><span></span><span></span><span></span><span></span>
-    </span>
   </button>
 )}
 <div id="chat-dock" class="lattice-chat-surface vi-glass-shell" data-videsign="chat-dock" role="dialog" aria-modal="false" aria-label="Ask the site assistant" hidden={surface === 'dock'} data-chat-surface={surface}>
