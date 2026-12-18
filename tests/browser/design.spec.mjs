@@ -41,20 +41,55 @@ test('the page never scrolls sideways at any width', async ({ page }) => {
   }
 });
 
-test('the launcher reserves space and stays clear of the footer at phone width', async ({ page }) => {
+test('the chat control fits in the header at phone width and opens a bottom sheet', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  const launcher = page.locator('[data-chat-launcher]');
+  const header = page.locator('[data-videsign="site-header-island"]');
+  const launcher = header.locator('[data-chat-launcher]');
   await expect(launcher).toBeVisible();
   const target = await launcher.boundingBox();
   expect(target?.width).toBeGreaterThanOrEqual(44);
   expect(target?.height).toBeGreaterThanOrEqual(44);
-  expect(target?.width).toBeLessThan(80); // icon-only below 40rem
-  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  const lastLine = await page.locator('[data-videsign="site-footer"] a').last().boundingBox();
-  const atBottom = await launcher.boundingBox();
-  expect(lastLine && atBottom ? lastLine.y + lastLine.height : 0).toBeLessThanOrEqual(atBottom?.y ?? 0);
+  // Every header control, measured by its box and by the extent of what it
+  // draws, stays inside the viewport and clear of its neighbours, at the
+  // narrowest supported width as well as at 375px.
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 812 });
+    const clashes = await header.locator('a, button').evaluateAll((nodes) => {
+      const visible = nodes.filter((node) => node instanceof HTMLElement && node.offsetParent !== null);
+      const extents = visible.map((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const box = node.getBoundingClientRect();
+        const ink = range.getBoundingClientRect();
+        return { name: node.textContent?.trim() || node.getAttribute('aria-label') || '', left: Math.min(box.left, ink.left), right: Math.max(box.right, ink.right) };
+      });
+      const found = extents.filter((extent) => extent.left < -0.5 || extent.right > document.documentElement.clientWidth + 0.5).map((extent) => `${extent.name} leaves the viewport`);
+      for (let index = 1; index < extents.length; index += 1) {
+        if (extents[index].left < extents[index - 1].right - 0.5) found.push(`${extents[index - 1].name} overlaps ${extents[index].name}`);
+      }
+      return found;
+    });
+    expect(clashes, `header controls at ${width}px`).toEqual([]);
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await launcher.click();
+  const dock = page.locator('[data-chat-surface="dock"]');
+  await expect(dock).toBeVisible();
+  const sheet = await dock.boundingBox();
+  expect(sheet ? sheet.y + sheet.height : 0).toBeCloseTo(812, 0);
+});
+
+test('at phone width the theme switch lives in the menu sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const root = page.locator('html');
+  const before = await root.getAttribute('data-theme');
+  await expect(page.locator('[data-videsign="site-header-island"] [data-theme-toggle]')).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const sheet = page.locator('#site-nav-sheet');
+  await sheet.locator('[data-theme-toggle]').click();
+  await expect(root).not.toHaveAttribute('data-theme', before ?? '');
 });
 
 test('keyboard focus is always visible', async ({ page }) => {

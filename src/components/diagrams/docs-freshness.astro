@@ -1,6 +1,6 @@
 ---
 import { renderDocsFreshness } from '../../lib/diagrams/docs-freshness.mjs';
-import { monoLabelClasses, sectionHeadingClasses } from '../../lib/ui-classes.mjs';
+import { labelClasses, sectionHeadingClasses } from '../../lib/ui-classes.mjs';
 const { catalog } = Astro.props;
 const { graphic, rows } = renderDocsFreshness(catalog);
 const pulled = rows.filter((row) => row.state === 'fresh').length;
@@ -8,10 +8,10 @@ const pulled = rows.filter((row) => row.state === 'fresh').length;
 <section aria-labelledby="docs-freshness-heading" class="flex flex-col gap-rhythm-5-base">
   <div class="flex flex-wrap items-end justify-between gap-gap-compact-default">
     <div class="flex flex-col gap-gap-dense-default">
-      <p class={monoLabelClasses}>Documentation provenance</p>
+      <p class={labelClasses}>Documentation provenance</p>
       <h2 id="docs-freshness-heading" class={sectionHeadingClasses}>Documentation freshness</h2>
     </div>
-    <p class={`${monoLabelClasses} tabular-nums`}>{pulled} of {rows.length} synced at the repository head</p>
+    <p class={`${labelClasses} tabular-nums`}>{pulled} of {rows.length} synced at the repository head</p>
   </div>
   <div class="overflow-x-auto rounded-layout-radius-standard-base border border-border-separator-primary-base">
     <table class="lattice-table lattice-table--stack">

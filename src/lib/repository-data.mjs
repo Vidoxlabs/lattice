@@ -15,14 +15,28 @@ const fallbackSummaries = {
   design: 'The design system whose tokens and components this site renders with.'
 };
 
+const notProse = (line) => line.startsWith('#') || line.startsWith('<') || line.startsWith('[!') || line.startsWith('![') || line.startsWith('```');
+
+/**
+ * The first prose paragraph of a README, joined onto one line. A paragraph
+ * wrapped across several source lines is read whole, so a summary never stops
+ * mid-sentence at the README's line width.
+ * @param {string} markdown
+ * @returns {string}
+ */
 export function firstParagraph(markdown) {
   const lines = markdown.split('\n');
+  const paragraph = [];
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index].trim();
-    if (!line || line.startsWith('#') || line.startsWith('<') || line.startsWith('[!') || line.startsWith('![') || line.startsWith('```')) continue;
-    return line.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '');
+    if (paragraph.length === 0) {
+      if (!line || notProse(line)) continue;
+    } else if (!line || notProse(line)) {
+      break;
+    }
+    paragraph.push(line);
   }
-  return '';
+  return paragraph.join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '');
 }
 
 export function firstCommandBlock(markdown) {
@@ -124,6 +138,7 @@ export function getCatalog() {
           version: system?.version ?? current.packageVersion ?? null,
           layer: system?.layer ?? null,
           role: system?.role ?? null,
+          license: system?.license ?? null,
           owns: system?.owns ?? [],
           importsToday: system?.importsToday ?? [],
           status: current

@@ -1,16 +1,16 @@
 ---
 import { renderPipelineFlow } from '../../lib/diagrams/pipeline-flow.mjs';
-import { monoLabelClasses, sectionHeadingClasses } from '../../lib/ui-classes.mjs';
+import { labelClasses, sectionHeadingClasses } from '../../lib/ui-classes.mjs';
 const { pipeline, freshness } = Astro.props;
 const { stages, rows } = renderPipelineFlow(pipeline, freshness);
 ---
 <section aria-labelledby="pipeline-flow-heading" data-videsign="multi-step-stepper" class="flex flex-col gap-rhythm-6-base rounded-layout-radius-standard-base border border-border-separator-primary-base bg-surface-background-secondary-base p-layout-padding-large-base">
   <div class="flex flex-wrap items-end justify-between gap-gap-compact-default">
     <div class="flex flex-col gap-gap-dense-default">
-      <p class={monoLabelClasses}>Verified content flow</p>
+      <p class={labelClasses}>Verified content flow</p>
       <h2 id="pipeline-flow-heading" class={sectionHeadingClasses}>The self-updating pipeline</h2>
     </div>
-    <p role="status" class={`${monoLabelClasses} tabular-nums`}>{freshness.freshCount} of {freshness.systemCount} system docs current</p>
+    <p role="status" class={`${labelClasses} tabular-nums`}>{freshness.freshCount} of {freshness.systemCount} system docs current</p>
   </div>
   <ol aria-label="Content pipeline stages" class="grid list-none grid-cols-1 gap-rhythm-6-base sm:grid-cols-2 lg:grid-cols-3">
     {stages.map((stage, index) => {

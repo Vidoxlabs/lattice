@@ -99,7 +99,9 @@ svg {
 /* One visible focus ring on a filled call to action: the brand outline would
    vanish against the brand fill, so the ring turns to the page ink. */
 a.bg-surface-accent-brand-base:focus-visible,
-button.bg-surface-accent-brand-base:focus-visible {
+button.bg-surface-accent-brand-base:focus-visible,
+a.bg-surface-accent-brand-hover:focus-visible,
+button.bg-surface-accent-brand-hover:focus-visible {
   outline-color: var(--vi-colors-text-content-primary-base);
 }
 
@@ -116,12 +118,6 @@ button.bg-surface-accent-brand-base:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@media (max-width: 40rem) {
-  #main-content {
-    padding-block-end: var(--vi-space-rhythm-20-base);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -145,6 +141,3 @@ button.bg-surface-accent-brand-base:focus-visible {
   scroll-behavior: auto;
 }
 
-:root[data-navigation='open'] [data-chat-launcher] {
-  display: none;
-}
