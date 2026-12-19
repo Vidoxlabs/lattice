@@ -1,3 +1,4 @@
+import { isSyncedToHub } from '../docs-sync.mjs';
 import { node, shortCommit, svg, text } from './svg.mjs';
 
 /**
@@ -10,7 +11,7 @@ import { node, shortCommit, svg, text } from './svg.mjs';
  */
 export function renderDocsFreshness(catalog) {
   const rows = catalog.repositories
-    .filter((repository) => repository.kind !== 'site')
+    .filter(isSyncedToHub)
     .map((repository) => ({
       name: repository.name,
       synced: shortCommit(repository.head),
