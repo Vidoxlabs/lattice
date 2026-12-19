@@ -41,11 +41,31 @@ test('the system map renders every layer with accessible structure', () => {
   assert.ok(!/#[0-9a-f]{6}|rgb\(/i.test(graphic), 'the graphic must carry no literal colours');
 });
 
-test('the pipeline flow labels each stage with its build source', () => {
-  const { stages, rows } = renderPipelineFlow(pipeline, { freshCount: 3, systemCount: 7 });
-  assert.equal(stages.length, 6);
+test('the pipeline flow says what this build did at each step', () => {
+  const { stages } = renderPipelineFlow({ ...pipeline, builtAt: '2026-12-19T12:00:00Z' }, { freshCount: 3, systemCount: 7 });
+  assert.equal(stages.length, 5);
   assert.ok(stages.every((stage) => stage.id && stage.label && stage.state));
-  assert.match(rows.find((row) => row.id === 'docs-status').state, /committed snapshot|Gathered by the site/);
+  assert.match(stages.find((stage) => stage.id === 'system-docs').state, /3 of 7 parts/);
+  assert.match(stages.find((stage) => stage.id === 'rebuild').state, /^Built Dec 19, 2026/);
+  assert.doesNotMatch(stages.map((stage) => stage.label).join(' '), /deploy hook/i);
+  const all = renderPipelineFlow({ ...pipeline, builtAt: null }, { freshCount: 7, systemCount: 7 });
+  assert.match(all.stages[0].state, /all 7 parts/);
+});
+
+test('the pipeline flow names a snapshot fallback when the build used one', () => {
+  const fallback = { ...pipeline, sources: { ...pipeline.sources, manifest: 'snapshot' }, snapshot: { used: true, capturedAt: '2026-12-01T12:00:00Z' }, builtAt: '2026-12-19T12:00:00Z' };
+  const { stages } = renderPipelineFlow(fallback, { freshCount: 3, systemCount: 7 });
+  assert.match(stages.find((stage) => stage.id === 'docs-sync').state, /saved copy.*captured Dec 1, 2026/);
+  assert.match(stages.find((stage) => stage.id === 'rebuild').state, /saved copy captured Dec 1, 2026.*could not be read/);
+});
+
+test('a status-only fallback keeps the live documentation and names the saved status', () => {
+  const statusOnly = { ...pipeline, sources: { ...pipeline.sources, status: 'snapshot' }, snapshot: { used: true, capturedAt: '2026-12-01T12:00:00Z' }, builtAt: '2026-12-19T12:00:00Z' };
+  const { stages } = renderPipelineFlow(statusOnly, { freshCount: 3, systemCount: 7 });
+  assert.match(stages.find((stage) => stage.id === 'docs-sync').state, /^Last collected/);
+  const rebuild = stages.find((stage) => stage.id === 'rebuild').state;
+  assert.match(rebuild, /from the hub’s current documentation\. Repository status came from a saved copy captured Dec 1, 2026 ET\./);
+  assert.doesNotMatch(rebuild, /could not be read/);
 });
 
 test('the repository activity timeline records each sourced event', () => {

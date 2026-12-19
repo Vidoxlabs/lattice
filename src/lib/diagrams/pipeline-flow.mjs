@@ -1,20 +1,56 @@
 import { dateLabel } from '../dates.mjs';
 
 /**
- * Describe the self-updating pipeline with the source of each stage on this build.
+ * How this site stays current, in plain words, with what this build actually
+ * did at each step. The step names are fixed; every state line is derived from
+ * the build's own data, so a sync, a snapshot fallback or a new build changes
+ * the words with no edit.
  *
- * @param {{ sources: { manifest: string, status: string, vivarium: string }, snapshot: { used: boolean, capturedAt: string | null }, manifest: { generatedAt?: string }, status: { repositories?: Record<string, any> } }} pipeline
+ * @param {{ sources: { manifest: string, status: string, vivarium: string }, snapshot: { used: boolean, capturedAt: string | null }, manifest: { generatedAt?: string }, builtAt?: string | null }} pipeline
  * @param {{ freshCount: number, systemCount: number }} freshness
- * @returns {{ stages: { id: string, label: string, state: string }[], rows: { id: string, stage: string, state: string }[] }}
+ * @returns {{ stages: { id: string, label: string, state: string }[] }}
  */
 export function renderPipelineFlow(pipeline, freshness) {
+  const { freshCount, systemCount } = freshness;
+  const collected = dateLabel(pipeline.manifest.generatedAt);
+  const built = dateLabel(pipeline.builtAt ?? null, { withTime: true });
+  const captured = dateLabel(pipeline.snapshot.capturedAt);
   const stages = [
-    { id: 'system-docs', label: 'A system changes its docs', state: `${freshness.freshCount}/${freshness.systemCount} system docs current` },
-    { id: 'docs-sync', label: 'The docs hub syncs and digests', state: pipeline.sources.manifest === 'docs' ? `Manifest generated ${dateLabel(pipeline.manifest.generatedAt) || 'unknown time'}` : 'Manifest from the committed snapshot' },
-    { id: 'docs-status', label: 'Status is gathered once', state: pipeline.sources.status === 'docs' ? 'Published by docs' : pipeline.sources.status === 'site' ? 'Gathered by the site; docs publication is proposed' : `Committed snapshot captured ${dateLabel(pipeline.snapshot.capturedAt) || 'unknown time'}` },
-    { id: 'rebuild', label: 'One deploy hook rebuilds lattice', state: pipeline.snapshot.used ? 'Rebuild used the labelled snapshot fallback' : 'Rebuild read docs at build time' },
-    { id: 'render', label: 'Pages verify digests, then render', state: pipeline.sources.status === 'docs' ? 'Status published by docs' : 'Status labelled by its source' },
-    { id: 'live', label: 'The status API refreshes live fields', state: 'Five minutes cached when complete, one minute degraded, every field labelled' }
+    {
+      id: 'system-docs',
+      label: 'Each part writes its own documentation',
+      state: freshCount === systemCount
+        ? `The hub has the latest documentation for all ${systemCount} parts.`
+        : `The hub has the latest documentation for ${freshCount} of ${systemCount} parts.`
+    },
+    {
+      id: 'docs-sync',
+      label: 'The documentation hub collects it and fingerprints every file',
+      state: pipeline.sources.manifest === 'docs'
+        ? `Last collected ${collected || 'at an unrecorded time'}.`
+        : `This build used the saved copy of the hub’s index${captured ? `, captured ${captured}` : ''}.`
+    },
+    {
+      id: 'rebuild',
+      label: 'This site rebuilds every day, and whenever its own code changes',
+      // The snapshot flag is set when either the hub's index or only the
+      // repository status fell back, so each source is read on its own.
+      state: pipeline.sources.manifest === 'snapshot'
+        ? `Built ${built || 'at an unrecorded time'} from a saved copy${captured ? ` captured ${captured}` : ''}, because the hub could not be read.`
+        : pipeline.sources.status === 'snapshot'
+          ? `Built ${built || 'at an unrecorded time'} from the hub’s current documentation. Repository status came from a saved copy${captured ? ` captured ${captured}` : ''}.`
+          : `Built ${built || 'at an unrecorded time'} from the hub’s current documentation.`
+    },
+    {
+      id: 'render',
+      label: 'Every page is checked before it is published',
+      state: 'A page whose fingerprint does not match, or that fails the public-safety scan, becomes a labelled link to the original.'
+    },
+    {
+      id: 'live',
+      label: 'Repository status refreshes while you read',
+      state: 'Pages that show status re-read each repository’s latest commit, checks and last push every five minutes.'
+    }
   ];
-  return { stages, rows: stages.map((stage) => ({ ...stage, stage: stage.label })) };
+  return { stages };
 }
