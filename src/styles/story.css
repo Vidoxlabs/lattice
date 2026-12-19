@@ -1,8 +1,9 @@
 /* The plain-language pages: home, Vivarium and About. They explain the
    product and the company in plain words, so their type is larger and their
    surfaces quieter than the evidence pages. Every value is a
-   videsign token; the five autonomy levels take the five-bar accents in
-   order, so the brand rule reads as the ladder it stands for. */
+   videsign token. Headings carry no label above them and lists carry no
+   decorative numbers: the heading names its part, and an ordered list
+   keeps its order for assistive technology on its own. */
 
 .lattice-story-hero {
   display: grid;
@@ -26,25 +27,11 @@
   gap: var(--vi-space-rhythm-6-base);
 }
 
-.lattice-story-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--vi-space-rhythm-2-base);
-  margin: 0;
-  color: var(--vi-colors-text-content-secondary-base);
-  font-family: var(--vi-typography-typography-family-sans-base);
-  font-size: var(--vi-typography-typography-size-sm-base);
-  font-weight: var(--vi-typography-typography-weight-medium-base);
-}
-
-.lattice-story-kicker span:first-child {
-  color: var(--vi-colors-persona-accent-brand-base);
-}
-
 .lattice-story-display {
   margin: 0;
-  max-inline-size: 14ch;
+  max-inline-size: 17ch;
   font-size: var(--vi-typography-typography-fluid-hero-base);
+  text-wrap: balance;
   font-weight: var(--vi-typography-typography-weight-semibold-base);
   letter-spacing: var(--vi-typography-typography-tracking-tight-base);
   line-height: var(--vi-typography-typography-leading-none-base);
@@ -107,7 +94,6 @@
   border: 1px solid var(--vi-colors-border-separator-primary-base);
   border-radius: var(--vi-spacing-layout-radius-glass-base);
   background: var(--vi-colors-surface-background-secondary-base);
-  box-shadow: 0 var(--vi-space-rhythm-6-base) var(--vi-space-rhythm-16-base) color-mix(in srgb, var(--vi-colors-persona-accent-brand-base) 14%, transparent);
 }
 
 .lattice-story-scene__bar {
@@ -130,7 +116,6 @@
 
 .lattice-story-scene__level {
   color: var(--vi-colors-text-content-secondary-base);
-  font-family: var(--vi-typography-typography-family-mono-base);
   font-size: var(--vi-typography-typography-size-xs-base);
 }
 
@@ -173,7 +158,7 @@
   gap: var(--vi-space-rhythm-2-base);
   padding: var(--vi-space-rhythm-4-base);
   border: 1px solid var(--vi-colors-border-separator-primary-base);
-  border-inline-start: var(--vi-size-indicator-fivebar-base) solid var(--vi-colors-persona-accent-family-a-base);
+  border-inline-start: var(--vi-size-indicator-fivebar-base) solid var(--vi-colors-persona-accent-brand-base);
   border-radius: var(--vi-spacing-layout-radius-standard-base);
   background: var(--vi-colors-surface-background-primary-base);
 }
@@ -244,12 +229,6 @@
   border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
 }
 
-.lattice-story-promise__number {
-  color: var(--vi-colors-persona-accent-brand-base);
-  font-family: var(--vi-typography-typography-family-mono-base);
-  font-size: var(--vi-typography-typography-size-sm-base);
-}
-
 .lattice-story-promise__title {
   margin: 0;
   font-size: var(--vi-typography-typography-fluid-h3-base);
@@ -289,53 +268,35 @@
   gap: var(--vi-space-rhythm-2-base);
 }
 
-.lattice-story-step__bar {
-  display: block;
+/* One meter per level: five segments, filled up to the level. The picture
+   is the number, in one colour, so no level reads as a warning. */
+.lattice-story-meter {
+  display: flex;
+  gap: var(--vi-space-rhythm-1-base);
+  margin-block-end: var(--vi-space-rhythm-2-base);
+}
+
+.lattice-story-meter > span {
+  flex: 1 1 0;
   block-size: var(--vi-size-indicator-fivebar-base);
   border-radius: var(--vi-spacing-layout-radius-full-base);
-  background: var(--lattice-step-accent);
+  background: var(--vi-colors-border-separator-primary-base);
 }
 
-/* Phone width: each bar grows across the row. */
-.lattice-story-step[data-level='1'] { --lattice-step-accent: var(--vi-colors-persona-accent-brand-base); --lattice-step-share: 20%; --lattice-step-rise: 1; }
-.lattice-story-step[data-level='2'] { --lattice-step-accent: var(--vi-colors-persona-accent-family-a-base); --lattice-step-share: 40%; --lattice-step-rise: 2; }
-.lattice-story-step[data-level='3'] { --lattice-step-accent: var(--vi-colors-persona-accent-family-b-base); --lattice-step-share: 60%; --lattice-step-rise: 3; }
-.lattice-story-step[data-level='4'] { --lattice-step-accent: var(--vi-colors-persona-accent-family-c-base); --lattice-step-share: 80%; --lattice-step-rise: 4; }
-.lattice-story-step[data-level='5'] { --lattice-step-accent: var(--vi-colors-persona-accent-family-d-base); --lattice-step-share: 100%; --lattice-step-rise: 5; }
-
-.lattice-story-step .lattice-story-step__bar {
-  inline-size: var(--lattice-step-share);
+.lattice-story-meter > span[data-on] {
+  background: var(--vi-colors-persona-accent-brand-base);
 }
 
-/* Wide: five columns, and each bar rises a step higher than the last. The
-   bars share one baseline and the text under them starts on one line. */
 @media (min-width: 64rem) {
   .lattice-story-ladder {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--vi-space-rhythm-4-base);
-  }
-
-  .lattice-story-step {
-    display: grid;
-    grid-template-rows: calc(var(--vi-space-rhythm-4-base) * 5) auto auto 1fr;
-    align-content: start;
-    row-gap: var(--vi-space-rhythm-2-base);
-  }
-
-  .lattice-story-step .lattice-story-step__bar {
-    align-self: end;
-    inline-size: 100%;
-    block-size: calc(var(--vi-space-rhythm-4-base) * var(--lattice-step-rise));
-    margin-block-end: var(--vi-space-rhythm-2-base);
-    border-radius: var(--vi-spacing-layout-radius-control-base);
+    gap: var(--vi-space-rhythm-6-base);
   }
 }
 
 .lattice-story-step__level {
   color: var(--vi-colors-text-content-secondary-base);
-  font-family: var(--vi-typography-typography-family-mono-base);
-  font-size: var(--vi-typography-typography-size-xs-base);
-  letter-spacing: var(--vi-typography-typography-tracking-wide-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
 }
 
 .lattice-story-step__name {
@@ -420,6 +381,78 @@
 
 .lattice-story-part:hover .lattice-story-part__label {
   color: var(--vi-colors-persona-accent-brand-base);
+}
+
+/* Where data and keys go: a term column and a reading column, so the page
+   changes shape after the ladder instead of repeating a row of cards. */
+.lattice-story-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
+}
+
+.lattice-story-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vi-space-rhythm-2-base);
+  padding-block: var(--vi-space-rhythm-5-base);
+  border-block-end: 1px solid var(--vi-colors-border-separator-primary-base);
+}
+
+@media (min-width: 48rem) {
+  .lattice-story-facts > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: var(--vi-space-rhythm-12-base);
+  }
+}
+
+.lattice-story-facts dt {
+  font-size: var(--vi-typography-typography-size-lg-base);
+  font-weight: var(--vi-typography-typography-weight-semibold-base);
+}
+
+.lattice-story-facts dd {
+  max-inline-size: 44rem;
+  margin: 0;
+  color: var(--vi-colors-text-content-secondary-base);
+  font-size: var(--vi-typography-typography-size-lg-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+  text-wrap: pretty;
+}
+
+/* Trying it: the real commands, set as code, with what each one does. */
+.lattice-story-try {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-6-base);
+}
+
+.lattice-story-commands {
+  max-inline-size: 48rem;
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--vi-space-rhythm-5-base) var(--vi-space-rhythm-6-base);
+  border: 1px solid var(--vi-colors-border-separator-primary-base);
+  border-radius: var(--vi-spacing-layout-radius-standard-base);
+  background: var(--vi-colors-surface-background-secondary-base);
+  font-family: var(--vi-typography-typography-family-mono-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+}
+
+.lattice-story-try__body {
+  max-inline-size: 44rem;
+  margin: 0;
+  color: var(--vi-colors-text-content-secondary-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+  text-wrap: pretty;
+}
+
+.lattice-story-try__body code {
+  color: var(--vi-colors-text-content-primary-base);
+  font-family: var(--vi-typography-typography-family-mono-base);
+  font-size: var(--vi-typography-typography-size-sm-base);
 }
 
 .lattice-story-closing {
