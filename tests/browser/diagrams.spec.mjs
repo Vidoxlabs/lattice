@@ -16,10 +16,14 @@ test('the About page renders the pipeline stepper from live data', async ({ page
   await page.goto('/about');
   const stepper = page.locator('[data-videsign="multi-step-stepper"]');
   await expect(stepper).toBeVisible();
-  expect(await stepper.locator('[data-pipeline-stage]').count()).toBeGreaterThanOrEqual(5);
-  // The diagram is HTML now, so the table is the alternate reading, not the source.
-  await stepper.getByText('Read the pipeline as a table').click();
-  await expect(stepper.locator('table tbody tr').first()).toBeVisible();
+  const stages = stepper.locator('[data-pipeline-stage]');
+  expect(await stages.count()).toBeGreaterThanOrEqual(5);
+  // The steps are the text itself, so there is no second reading to open:
+  // every step carries a heading and a non-empty line on what this build did.
+  for (const stage of await stages.all()) {
+    await expect(stage.getByRole('heading', { level: 3 })).not.toBeEmpty();
+    await expect(stage.locator('[data-pipeline-caption]')).not.toBeEmpty();
+  }
 });
 
 test('the family stack ledger updates politely on focus', async ({ page }) => {

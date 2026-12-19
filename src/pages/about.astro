@@ -7,7 +7,7 @@ import PipelineFlow from '../components/diagrams/pipeline-flow.astro';
 import { buttonClasses } from '../lib/ui-classes.mjs';
 import { getCatalog } from '../lib/repository-data.mjs';
 import '../styles/story.css';
-const { repositories, manifest, status, sources, snapshot } = await getCatalog();
+const { repositories, manifest, sources, snapshot, builtAt } = await getCatalog();
 const systems = repositories.filter((repository) => repository.kind === 'system');
 const fresh = systems.filter((repository) => repository.status.docsFreshness.fresh === true).length;
 
@@ -90,9 +90,9 @@ const contribute = [
   <section aria-labelledby="current-title" class="flex flex-col gap-rhythm-8-base">
     <div class="lattice-story-section-head">
       <h2 id="current-title" class="lattice-story-heading">How this site stays current.</h2>
-      <p class="lattice-story-lede">Nobody edits this site by hand to describe the product. Each part writes its own documentation, the documentation hub verifies it, and this site rebuilds every day from what was verified.</p>
+      <p class="lattice-story-lede">Nobody edits this site by hand to describe the product. Every page about it comes from the parts’ own documentation, through these steps.</p>
     </div>
-    <PipelineFlow pipeline={{ manifest, status, sources, snapshot }} freshness={{ freshCount: fresh, systemCount: systems.length }} />
+    <PipelineFlow pipeline={{ manifest, sources, snapshot, builtAt }} freshness={{ freshCount: fresh, systemCount: systems.length }} />
   </section>
 
   <section aria-labelledby="contribute-title" class="flex flex-col gap-rhythm-8-base">

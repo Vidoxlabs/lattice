@@ -591,3 +591,49 @@ main section[id] {
   padding-block-start: var(--vi-space-rhythm-12-base);
   border-block-start: 1px solid var(--vi-colors-border-separator-primary-base);
 }
+
+/* How this site stays current: an ordered list read top to bottom along one
+   thin line, one dot per step. The order is the list's own; no numerals. */
+.lattice-story-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-6-base);
+  max-inline-size: 48rem;
+  margin: 0 0 0 calc(var(--vi-size-indicator-dot-base) / 2);
+  padding: 0 0 0 var(--vi-space-rhythm-6-base);
+  border-inline-start: 1px solid var(--vi-colors-border-separator-primary-base);
+  list-style: none;
+}
+
+.lattice-story-flow > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--vi-space-rhythm-1-base);
+}
+
+.lattice-story-flow > li::before {
+  position: absolute;
+  inset-block-start: var(--vi-space-rhythm-2-base);
+  inset-inline-start: calc(var(--vi-space-rhythm-6-base) * -1 - var(--vi-size-indicator-dot-base) / 2);
+  inline-size: var(--vi-size-indicator-dot-base);
+  block-size: var(--vi-size-indicator-dot-base);
+  border-radius: var(--vi-spacing-layout-radius-full-base);
+  background: var(--vi-colors-persona-accent-brand-base);
+  content: '';
+}
+
+.lattice-story-flow__label {
+  margin: 0;
+  font-size: var(--vi-typography-typography-size-lg-base);
+  font-weight: var(--vi-typography-typography-weight-semibold-base);
+  line-height: var(--vi-typography-typography-leading-tight-base);
+  text-wrap: balance;
+}
+
+.lattice-story-flow__state {
+  margin: 0;
+  color: var(--vi-colors-text-content-secondary-base);
+  line-height: var(--vi-typography-typography-leading-normal-base);
+  text-wrap: pretty;
+}
