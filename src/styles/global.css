@@ -33,6 +33,13 @@
   color-scheme: light;
 }
 
+/* The header's theme switch shows the theme it switches to: a sun while the
+   page is dark, a moon while it is light. */
+:root[data-theme='light'] [data-theme-icon='to-light'],
+:root:not([data-theme='light']) [data-theme-icon='to-dark'] {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
 }
