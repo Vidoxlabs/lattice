@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('the smoke page presents Vivarium as the product', async ({ page }) => {
   const response = await page.goto('/');
   expect(response?.ok()).toBe(true);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Personal AI assistants that run on your own computer.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agents that work with you and for you.');
   await expect(page.getByRole('link', { name: 'Read the pinned product source' })).toBeVisible();
   // The page explains the product before it shows any build data: the five
   // autonomy levels and the seven parts are both on it.
