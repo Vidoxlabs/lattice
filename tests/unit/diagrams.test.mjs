@@ -59,6 +59,15 @@ test('the pipeline flow names a snapshot fallback when the build used one', () =
   assert.match(stages.find((stage) => stage.id === 'rebuild').state, /saved copy captured Dec 1, 2026.*could not be read/);
 });
 
+test('a status-only fallback keeps the live documentation and names the saved status', () => {
+  const statusOnly = { ...pipeline, sources: { ...pipeline.sources, status: 'snapshot' }, snapshot: { used: true, capturedAt: '2026-12-01T12:00:00Z' }, builtAt: '2026-12-19T12:00:00Z' };
+  const { stages } = renderPipelineFlow(statusOnly, { freshCount: 3, systemCount: 7 });
+  assert.match(stages.find((stage) => stage.id === 'docs-sync').state, /^Last collected/);
+  const rebuild = stages.find((stage) => stage.id === 'rebuild').state;
+  assert.match(rebuild, /from the hub’s current documentation\. Repository status came from a saved copy captured Dec 1, 2026 ET\./);
+  assert.doesNotMatch(rebuild, /could not be read/);
+});
+
 test('the repository activity timeline records each sourced event', () => {
   const repository = { name: 'seed', syncedAt: '2026-11-25T13:31:20.000Z', head: 'c'.repeat(40), repositoryHead: 'c'.repeat(40), status: catalog.repositories[0].status };
   const { graphic, rows } = renderRepositoryActivity(repository);

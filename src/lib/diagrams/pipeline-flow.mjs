@@ -33,9 +33,13 @@ export function renderPipelineFlow(pipeline, freshness) {
     {
       id: 'rebuild',
       label: 'This site rebuilds every day, and whenever its own code changes',
-      state: pipeline.snapshot.used
+      // The snapshot flag is set when either the hub's index or only the
+      // repository status fell back, so each source is read on its own.
+      state: pipeline.sources.manifest === 'snapshot'
         ? `Built ${built || 'at an unrecorded time'} from a saved copy${captured ? ` captured ${captured}` : ''}, because the hub could not be read.`
-        : `Built ${built || 'at an unrecorded time'} from the hub’s current documentation.`
+        : pipeline.sources.status === 'snapshot'
+          ? `Built ${built || 'at an unrecorded time'} from the hub’s current documentation. Repository status came from a saved copy${captured ? ` captured ${captured}` : ''}.`
+          : `Built ${built || 'at an unrecorded time'} from the hub’s current documentation.`
     },
     {
       id: 'render',
