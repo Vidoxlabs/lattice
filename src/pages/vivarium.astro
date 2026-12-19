@@ -62,7 +62,6 @@ const direction = [
 <BaseLayout title="Vivarium | Vidoxlabs" description="Vivarium is an open, local-first personal agent platform. How you use it, what it is built from, and what runs today.">
   <section aria-labelledby="vivarium-title" class="lattice-story-hero lattice-story-hero--plain">
     <div class="lattice-story-hero__copy">
-      <p class="lattice-story-kicker"><span>The product</span></p>
       <h1 id="vivarium-title" class="lattice-story-display">Vivarium</h1>
       <p class="lattice-story-lede">
         A personal agent platform. You set up an assistant with a character and a job, give it a memory you agree to, and work alongside it. It runs on your own machine first, and every route it takes to a model, a file or a service is one you switched on.
@@ -81,10 +80,9 @@ const direction = [
       <p class="lattice-story-lede">Four steps, from the first conversation to an assistant you trust with real work.</p>
     </div>
     <ol class="lattice-story-steps">
-      {steps.map((step, index) => (
+      {steps.map((step) => (
         <li>
           <div class="lattice-story-steps__head">
-            <span aria-hidden="true" class="lattice-story-promise__number">{String(index + 1).padStart(2, '0')}</span>
             <ClaimMaturityBadge label={step.label} />
           </div>
           <h3 class="lattice-story-promise__title">{step.title}</h3>

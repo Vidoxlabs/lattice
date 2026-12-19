@@ -45,7 +45,6 @@ const contribute = [
 <BaseLayout title="About Vidoxlabs" description="Vidoxlabs builds Vivarium, an open, local-first personal agent platform, in public. How we work, what our labels mean, and how to contribute.">
   <section aria-labelledby="about-title" class="lattice-story-hero lattice-story-hero--plain">
     <div class="lattice-story-hero__copy">
-      <p class="lattice-story-kicker"><span>The company</span></p>
       <h1 id="about-title" class="lattice-story-display">We build Vivarium in the open.</h1>
       <p class="lattice-story-lede">
         Vidoxlabs LLC is a Florida company building Vivarium, an open, local-first platform for personal AI assistants that work with you and for you.
@@ -62,9 +61,8 @@ const contribute = [
       <h2 id="principles-title" class="lattice-story-heading">How we work.</h2>
     </div>
     <ol class="lattice-story-promises">
-      {principles.map((principle, index) => (
+      {principles.map((principle) => (
         <li class="lattice-story-promise">
-          <span aria-hidden="true" class="lattice-story-promise__number">{String(index + 1).padStart(2, '0')}</span>
           <h3 class="lattice-story-promise__title">{principle.title}</h3>
           <p class="lattice-story-promise__body">{principle.body}</p>
         </li>
