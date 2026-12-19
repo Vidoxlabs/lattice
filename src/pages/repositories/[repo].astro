@@ -5,6 +5,7 @@ import ClaimMaturityBadge from '../../components/videsign/claim-maturity-badge.a
 import RepositoryActivity from '../../components/diagrams/repository-activity.astro';
 import { actionRowClasses, bodyClasses, buttonClasses, displayHeadingClasses, labelClasses, ledeClasses, sectionHeadingClasses } from '../../lib/ui-classes.mjs';
 import { ciLabel } from '../../lib/ci-label.mjs';
+import { docsFreshnessLabel, isSyncedToHub } from '../../lib/docs-sync.mjs';
 import { dateLabel } from '../../lib/dates.mjs';
 import { getCatalog, getRepository, sourceUrl } from '../../lib/repository-data.mjs';
 import { slugFor } from '../../lib/content/docs-corpus.mjs';
@@ -16,7 +17,7 @@ const repository = await getRepository(Astro.params.repo);
 if (!repository) return Astro.redirect('/404');
 const { sources, builtAt } = await getCatalog();
 const short = (value) => (value ? value.slice(0, 7) : 'Unknown');
-const freshness = repository.status.docsFreshness.fresh === null ? 'Unknown' : repository.status.docsFreshness.fresh ? 'Current' : 'Sync pending';
+const freshness = docsFreshnessLabel(repository);
 const kindLabel = { umbrella: 'The Vivarium product', docs: 'Documentation hub', design: 'Design system', site: 'Website', system: 'Part of Vivarium' };
 const status = [
   { label: 'Checks', value: ciLabel(repository.status.ciConclusion), field: 'ci', ci: repository.status.ciConclusion ?? 'unknown' },
@@ -29,7 +30,7 @@ const pins = [
   { label: 'Pinned commit', value: repository.pin ? short(repository.pin) : 'Not pinned', href: repository.pin ? `https://github.com/Vidoxlabs/${repository.name}/commit/${repository.pin}` : null },
   { label: 'Repository head', value: short(repository.repositoryHead), href: repository.repositoryHead ? `https://github.com/Vidoxlabs/${repository.name}/commit/${repository.repositoryHead}` : null },
   { label: 'Pin drift', value: repository.drift === null ? 'Unknown' : repository.drift ? 'Head differs from the pin' : 'Pin matches head', href: null },
-  { label: 'Documentation sync', value: repository.syncedAt ? dateLabel(repository.syncedAt) : 'Unknown', href: null, time: repository.syncedAt },
+  { label: 'Documentation sync', value: !isSyncedToHub(repository) ? 'Not applicable' : repository.syncedAt ? dateLabel(repository.syncedAt) : 'Unknown', href: null, time: repository.syncedAt },
   { label: 'Last push', value: repository.status.lastPushAt ? dateLabel(repository.status.lastPushAt, { withTime: true }) : 'Unknown', href: null, field: 'lastPushAt', time: repository.status.lastPushAt }
 ];
 const groupKey = (path) => path.split('/').slice(0, -1).slice(0, 2).join('/');
