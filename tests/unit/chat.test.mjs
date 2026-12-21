@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CHAT_LIMITS, originAllowed, validateChatBody } from '../../src/lib/agent/guards.mjs';
-import { packetFromHits, searchDocs, searchQuestion } from '../../src/lib/agent/retrieval.mjs';
+import { packetFromHits, searchDocs, searchQuestion, significantTerms } from '../../src/lib/agent/retrieval.mjs';
 import { chatTools, executeTool } from '../../src/lib/agent/tools.mjs';
 import { DEFAULT_ASSISTANT_NAME, mockProvider, selectProvider } from '../../src/lib/agent/providers.mjs';
 import { runChatTurn } from '../../src/lib/agent/run.mjs';
@@ -34,6 +34,15 @@ test('empty retrieval builds an empty packet, and the mock provider says so', as
   const generation = await mockProvider.generate({ packet, citations: [], inputChars: 10 });
   assert.equal(generation.ok, true);
   assert.match(generation.generation.text, /could not find that in the verified documentation corpus/);
+});
+
+test('a question made only of common and filler words counts as no retrieval', async () => {
+  // "topic" is a plain English word that a synced page can contain, so a
+  // literal search for it alone could match; as filler it is never a term.
+  assert.deepEqual(significantTerms('Tell me about this topic'), []);
+  assert.deepEqual(significantTerms('zqxjkwv nonexistent topic'), ['zqxjkwv', 'nonexistent']);
+  assert.equal((await searchQuestion('topic')).count, 0, 'a single common word retrieves nothing');
+  assert.equal((await searchQuestion('Tell me about this topic')).count, 0);
 });
 
 test('provider selection enforces the cloud opt-in rule', () => {
