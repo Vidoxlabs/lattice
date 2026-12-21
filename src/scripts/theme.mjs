@@ -5,12 +5,16 @@ const themeToggles = [...document.querySelectorAll('[data-theme-toggle]')];
 const motionToggle = document.querySelector('[data-motion-toggle]');
 const motionLabel = document.querySelector('[data-motion-label]');
 
+// The header's switch is an icon whose glyph follows the theme through CSS,
+// so only its name and tooltip change; the menu sheet's switch is a word.
 function applyTheme(theme) {
   root.dataset.theme = theme;
+  const label = `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`;
   for (const toggle of themeToggles) {
     toggle.setAttribute('aria-pressed', String(theme === 'light'));
-    toggle.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`);
-    toggle.textContent = theme === 'light' ? 'Dark theme' : 'Light theme';
+    toggle.setAttribute('aria-label', label);
+    if (toggle.getAttribute('data-theme-toggle') === 'icon') toggle.setAttribute('title', label);
+    else toggle.textContent = theme === 'light' ? 'Dark theme' : 'Light theme';
   }
 }
 

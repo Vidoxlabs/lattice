@@ -7,6 +7,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import DocsFreshness from '../../components/diagrams/docs-freshness.astro';
 import { getCatalog } from '../../lib/repository-data.mjs';
 import { ciLabel } from '../../lib/ci-label.mjs';
+import { docsFreshnessLabel } from '../../lib/docs-sync.mjs';
 import { dateLabel } from '../../lib/dates.mjs';
 import { actionRowClasses, buttonClasses, displayHeadingClasses, ledeClasses, sectionHeadingClasses, bodyClasses } from '../../lib/ui-classes.mjs';
 const { repositories, builtAt } = await getCatalog();
@@ -16,7 +17,6 @@ const mitParts = systems.filter((repository) => repository.license === 'MIT').le
 const licenseLine = mitParts === systems.length ? `All ${systems.length} parts of Vivarium are public on GitHub under the MIT license.` : `${mitParts} of the ${systems.length} parts of Vivarium record the MIT license.`;
 const passing = systems.filter((repository) => repository.status.ciConclusion === 'success').length;
 const kindLabel = { umbrella: 'Product', docs: 'Documentation hub', design: 'Design system', site: 'Website', system: 'Part of Vivarium' };
-const freshnessLabel = (repository) => (repository.status.docsFreshness.fresh === null ? 'Unknown' : repository.status.docsFreshness.fresh ? 'Current' : 'Sync pending');
 const sourceLabel = builtAt ? `Build data from ${dateLabel(builtAt)}` : 'Live data unavailable';
 const tables = [
   {
@@ -28,7 +28,7 @@ const tables = [
   {
     id: 'supporting',
     title: 'Supporting repositories',
-    intro: 'The product’s umbrella repository, the documentation hub, the design system and this website.',
+    intro: 'The product’s umbrella repository, the documentation hub, the design system and this website. The hub does not sync its own documentation or this website’s, so docs freshness does not apply to those two.',
     rows: supporting
   }
 ];
@@ -64,7 +64,7 @@ const tables = [
                 </div>
               </th>
               <td data-label="Checks" data-status-field="ci" data-ci={repository.status.ciConclusion}>{ciLabel(repository.status.ciConclusion)}</td>
-              <td data-label="Docs">{freshnessLabel(repository)}</td>
+              <td data-label="Docs">{docsFreshnessLabel(repository)}</td>
               <td data-label="Open pull requests" data-status-field="openPrCount">{repository.status.openPrCount ?? 'Unknown'}</td>
             </tr>
           ))}
