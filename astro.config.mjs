@@ -1,6 +1,10 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 
+// The shell's `_` variable names the invoking executable. It is not application
+// configuration and must not be inlined into a generated server bundle.
+delete process.env._;
+
 export default defineConfig({
   adapter: cloudflare({ imageService: 'passthrough' }),
   output: 'static',
