@@ -36,20 +36,48 @@ export async function searchDocs(query) {
 }
 
 /**
+ * Words that carry no subject in a question: function words, question words,
+ * and conversational filler such as "tell me about this topic". A literal
+ * match on one of these says nothing about whether the corpus answers.
+ */
+const STOP_WORDS = new Set([
+  'what', 'who', 'why', 'how', 'when', 'where', 'which', 'whose', 'whom',
+  'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'am',
+  'do', 'does', 'did', 'done', 'has', 'have', 'had', 'will', 'would', 'should', 'could', 'can', 'may', 'might', 'must',
+  'and', 'or', 'but', 'not', 'nor', 'of', 'to', 'in', 'for', 'on', 'with', 'at', 'by', 'from', 'into', 'onto', 'about', 'over', 'than', 'then',
+  'this', 'that', 'these', 'those', 'there', 'here', 'its', 'their', 'theirs', 'them', 'they', 'his', 'her', 'hers', 'our', 'ours', 'you', 'your', 'yours', 'mine',
+  'any', 'some', 'all', 'more', 'most', 'other', 'such', 'only', 'also', 'just', 'very', 'really',
+  'current', 'state', 'site', 'please', 'tell', 'explain', 'describe', 'show', 'give', 'know', 'want', 'need', 'like',
+  'topic', 'topics', 'thing', 'things', 'stuff', 'something', 'anything', 'everything', 'nothing',
+  'info', 'information', 'question', 'questions', 'answer', 'details', 'detail'
+]);
+
+/**
+ * The significant terms of a question: lower-cased words longer than two
+ * characters that are not stop words, deduplicated, at most eight.
+ *
+ * @param {string} question
+ * @returns {string[]}
+ */
+export function significantTerms(question) {
+  return [...new Set(question.toLowerCase().split(/[^a-z0-9]+/).filter((term) => term.length > 2 && !STOP_WORDS.has(term)))].slice(0, 8);
+}
+
+/**
  * Search a natural-language question: capillary's search is literal, so the
  * question fans out into its significant terms, and hits merge by source with
  * summed relevance. A hit must match at least half of those terms, so one
  * common word in an otherwise unknown question ("zqxjkwv nonexistent topic")
  * cannot ground an answer: the chat says it found nothing rather than quoting
- * a page the question was not about. The packet and its provenance still come
- * from capillary.
+ * a page the question was not about. Filler words never count as terms, so a
+ * question made only of them ("tell me about this topic") finds nothing too.
+ * The packet and its provenance still come from capillary.
  *
  * @param {string} question
  * @returns {Promise<{ ok: boolean, hits: any[], count: number }>}
  */
 export async function searchQuestion(question) {
-  const stop = new Set(['what', 'who', 'why', 'how', 'when', 'where', 'the', 'a', 'an', 'is', 'are', 'was', 'do', 'does', 'did', 'and', 'or', 'of', 'to', 'in', 'for', 'on', 'with', 'its', 'their', 'current', 'state', 'can', 'you', 'your', 'site', 'please']);
-  const terms = [...new Set(question.toLowerCase().split(/[^a-z0-9]+/).filter((term) => term.length > 2 && !stop.has(term)))].slice(0, 8);
+  const terms = significantTerms(question);
   if (!terms.length) return { ok: true, hits: [], count: 0 };
   const required = Math.ceil(terms.length / 2);
   const merged = new Map();
