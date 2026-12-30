@@ -241,3 +241,7 @@ small follow-up change, named with each entry.
 - Sleep-ban test moved to its own file with plain literals and a self-exclusion; it previously lived inside the no-TypeScript test assembled from pieces.
 - Six stuck `check` runs on the old heads: two cancelled; the rest returned HTTP 500 from the cancel API (hung jobs). The 20-minute job timeout and the hang fix prevent recurrence; the old runs age out and do not block the required check on any new head.
 - docs#6 questions are unanswered; the PR stays a proposal and no other docs PR is opened.
+
+## Follow-up — 2026-12-25
+
+- Worker bundle environment path: `astro.config.mjs` now removes the shell's `_` bookkeeping variable before the framework captures the build environment, keeping the invoking executable's absolute path out of generated server modules. The project-root sanitizer, route assertion, tests and dependency pins are unchanged. Content totals can change between invocations in one run as live material falls back to snapshot data: a 163-page result is mixed live/snapshot content, not the 149-page committed snapshot. Verification is per exact head; remote delivery, hosted/served-artifact checks and documentation served-version matching remain unconfirmed.
